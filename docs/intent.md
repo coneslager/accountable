@@ -23,8 +23,17 @@ From any contact or deal you can log an activity (a note, call or email) and giv
 ### Four kinds of record
 
 - **Organization**: a company we do business with. Name, website, industry and notes. An organization has many contacts and many deals.
-- **Contact**: a person we deal with. Name, email, phone, job title, the organization they belong to, and a status (lead, qualified or customer). A lead is a contact with the lead status, so there's no separate list of leads.
-- **Deal**: a potential sale. Name, the organization and the main contact it is with, its stage (New, Qualified, Proposal, Negotiation, Won or Lost), its value in US dollars, its probability of close, and its expected or actual close date. Each stage has a usual probability of close, and a deal takes its new stage's probability when it moves; a probability set by hand is kept until the stage changes.
+- **Contact**: a person we deal with. Name, email, phone, job title, the organization they belong to (optional, so a freelancer or a lead with no company yet is fine), and a status (lead, qualified or customer). A lead is a contact with the lead status, so there's no separate list of leads.
+- **Deal**: a potential sale. Name, the organization it is with (required), the main contact (optional), its stage (New, Qualified, Proposal, Negotiation, Won or Lost), its value in US dollars, its probability of close, and its expected or actual close date. Each stage has a usual probability of close, and a deal takes its new stage's probability when it moves; a probability set by hand is kept until the stage changes. The usual probabilities are New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100% and Lost 0%.
+
+### What deleting does
+
+Every delete asks first and says exactly how many linked records will be affected.
+
+- **Organization**: its deals, and those deals' activities, are deleted. Its contacts are kept and become contacts with no organization.
+- **Contact**: its activities are deleted. Deals where it was the main contact are kept, with no main contact.
+- **Deal**: its activities are deleted. The organization and contacts are untouched.
+- **Activity**: just that activity is deleted.
 - **Activity**: something that happened, or needs to happen, with a contact or deal. Type (note, call or email), the contact or deal it relates to, a description and when it happened, and optionally a follow-up date and whether it's done.
 
 ### Sample data
@@ -37,7 +46,7 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 
 ## Affected users and systems
 
-- One salesperson, using Accountable on their own computer every day. The rest of the sales team joins later.
+- One salesperson, using Accountable on their own computer every day, with a small book of business: up to a few hundred records in total. Tables don't need pagination or special performance work at that size. The rest of the sales team joins later.
 - No other systems are involved yet.
 
 ## Constraints
