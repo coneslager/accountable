@@ -1,6 +1,6 @@
 # Spec: the Accountable MVP
 
-This spec turns `docs/intent.md` into requirements and a design. The stack is fixed by `docs/TECH_STACK.md`. Looks follow the brand skill (`.claude/skills/brand`).
+This spec turns `docs/intent.md` into requirements and a design. The stack is fixed by `docs/TECH_STACK.md`. Looks follow the brand skill (`.claude/skills/brand`) and the chosen mockup, `docs/mockups/mockup-d-combined.html` (screenshots beside it): the sidebar layout and dashboard from mockup A, and the pipeline board from mockup C. The mockup's sample figures and wording are placeholders. Where it differs from this spec, this spec rules.
 
 ## Concerns
 
@@ -58,8 +58,8 @@ Numbered so tests and the status file can refer to them. Detail not repeated her
 
 - R40. One column per stage, in order, with the deals as cards (name, organization, value, probability, close date, late badge).
 - R41. Dragging a card to another column changes its stage (R32 applies). Dragging within a column or dropping at any spot in another column sets its position. The position is saved.
-- R42. Each column header shows the deal count, total value and, for open stages, expected revenue. The board header shows total value and expected revenue of open deals. All update at once on a drop, before the server replies, and are put right if the save fails.
-- R43. Each column has an "Add deal" button that opens the deal form with that stage chosen. New cards go to the bottom of the column.
+- R42. Each column header shows the deal count, total value and, for open stages, expected revenue. Above the board, the page shows the open value, expected revenue and open deal count, and a bar split by stage showing each stage's share of the total value of all deals. All of these update at once on a drop, before the server replies, and are put right if the save fails.
+- R43. Every column, Won and Lost included, ends with an "Add deal" button that opens the deal form with that stage chosen. New cards go to the bottom of the column. A page-level "Add deal" button sits beside the totals and opens the form at New.
 - R44. Clicking a card opens the deal. The board works by mouse and by keyboard.
 
 ### Activities
@@ -71,10 +71,10 @@ Numbered so tests and the status file can refer to them. Detail not repeated her
 
 ### Dashboard
 
-- R60. KPI row: revenue won this month, deals won this month, open pipeline value, expected revenue.
+- R60. KPI row of four white cards: revenue won this month (with the difference from last month), deals won this month (with the difference from last month), open pipeline value (with the open deal count), and expected revenue.
 - R61. Line chart: revenue won per month for the last 12 months.
 - R62. Bar chart: deals won and deals lost per month for the same months.
-- R63. Pipeline visual: the funnel from Concern 3, one bar per stage, with value and deal count.
+- R63. Pipeline visual: the funnel from Concern 3 as horizontal bars, one per stage from New to Won, in the stage colors, each showing its value and deal count. A bar's length is its value as a share of the New bar.
 - R64. Follow-ups: overdue first (marked in Raspberry), then upcoming within 14 days, each linked to its contact or deal, with a done checkbox.
 - R65. Recent activity: the latest 10 entries, including stage changes.
 - R66. A deal counts as won in the month of its close date. Figures match the data and update after any change, with no refresh.
@@ -180,12 +180,12 @@ Stage and probability rules sit in the backend, not in the browser, so the API a
 
 ### Frontend
 
-- **Shell**: a left sidebar with the five sections and the Accountable name, a content area on the `#F0F4F5` background, and white rounded panels.
+- **Shell**: a white left sidebar, 232px wide, with the Accountable name and the five sections, each with an icon. The current section has a light Sea Green background and bold text. The content area is on the `#F0F4F5` background.
 - **Tables**: one `DataTable` component takes column definitions and gives search, click-to-sort headings with an arrow, and a row menu with Edit and Delete. A header button adds a record.
 - **Forms**: open in a right-hand drawer, so the table stays visible. Fields validate when you leave them and again on save.
 - **Detail pages**: a summary panel on the left, linked records and the timeline on the right.
 - **Timeline**: a single component used on contact, deal and organization pages and for recent activity. Each entry has a type icon, text, time, and the follow-up controls.
-- **Pipeline**: the board loads from `/deals/pipeline`. On a drop it updates the cache first, sends `/move`, then replaces the cache with the server's answer. If the call fails, it restores the old order and shows an error.
+- **Pipeline**: the board loads from `/deals/pipeline`. While a card is dragged it lifts with a shadow and a slight tilt. On a drop it updates the cache first, sends `/move`, then replaces the cache with the server's answer. If the call fails, it restores the old order and shows an error.
 - **Money and numbers**: a `Money` component formats US dollars. Figures, ids and dates in tables use JetBrains Mono. It keeps columns aligned.
 - **Errors and loading**: skeletons for panels while loading, a single error panel with a retry if the API can't be reached.
 
@@ -200,16 +200,17 @@ Taken from the brand skill.
 - **Stage colors**: New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, Won Midnight (white text), Lost Sea Mist. The same colors are used on badges, board columns and funnel bars.
 - **Contact status colors**: Lead Marigold, Qualified Cerulean, Customer Sea Green. Badges use a light tint of the color with Midnight text.
 - **Charts**: series use Sea Green, Marigold, Coral, then Cerulean and Raspberry. Won revenue is Sea Green. Lost is Coral. Gridlines are light grey and thin. No gradients, except a faint fill under the line chart.
-- **Late and overdue**: Raspberry text on a light Raspberry tint, with the word "Late" or "Overdue" so color isn't the only signal.
+- **Late and overdue**: Midnight text on a light Raspberry tint, with a Raspberry dot on Late badges and the word "Late" or "Overdue", so color isn't the only signal and the text keeps its contrast (Concern 6). Overdue follow-ups also get a Raspberry-tinted checkbox.
+- **Board columns**: each column is tinted with its stage color (New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean and Won Midnight at 12 to 22% strength, Lost Sea Mist at 55%). Cards on the board are white. The bar above the board uses the solid stage colors.
 - **Wording**: plain business English and short labels, such as "Add deal", "Log activity", "Mark done". No exclamation marks. The empty state for deals reads "No deals yet. Add one to start your pipeline."
 
 ### Screens
 
-**Dashboard.** A greeting line in Instrument Serif and the date. Below, the four KPI cards in a row. Under them, two panels side by side: revenue won per month (line) and deals won against lost per month (bars). Under those, the pipeline funnel on the left, and follow-ups and recent activity stacked on the right.
+**Dashboard.** The page title with a one-line summary in Instrument Serif ("Sales this month are ahead of November"), and the date at the right. Below, the four KPI cards in a row. Under them, two panels side by side: revenue won per month (line, the wider one) and deals won against lost per month (bars). The last row has three equal panels: sales funnel, follow-ups and recent activity.
 
 **Organizations, Contacts, Deals.** Page title, search box, add button (and the status tabs on Contacts), then the table panel.
 
-**Pipeline.** A board header with total value and expected revenue of open deals. Six columns scroll sideways if they don't fit. Column headers carry the stage color, the count and the figures. The Won and Lost columns sit at the right.
+**Pipeline.** The page title and date. Under them, a row with the open value, expected revenue and open deal count in large type, and the "Add deal" button at the right. Below that, a bar split by stage (value of all deals, with the stage names), then the six tinted columns. Each column header shows the stage name, the deal count, the total value and, for open stages, expected revenue. Won and Lost sit at the right. At 1280px and up the six columns fit without scrolling. Below that the board scrolls sideways.
 
 **Detail pages.** Breadcrumb back to the list, the record's name, Edit and Delete buttons, then the panels described above.
 
