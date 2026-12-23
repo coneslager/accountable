@@ -4,6 +4,33 @@ This plan follows `docs/intent.md` and `docs/spec.md` (R-numbers and Concern num
 
 ## Files that change
 
+### Folder layout
+
+The finished layout. `package.json` and `pyproject.toml` sit at the repo root, as `docs/TECH_STACK.md` says. Tests live in a `tests/` folder in each part, as the spec says, not beside the code.
+
+```
+accountable/
+  package.json  pyproject.toml  uv.lock  .gitignore  .gitattributes
+  scripts/                    dev, test and seed launchers (Node)
+  backend/
+    app/
+      main.py  db.py  schemas.py  seed.py
+      routes/                 organizations contacts deals activities dashboard meta
+      services/               deals deletes stats
+    data/                     the SQLite file (git-ignored)
+    tests/                    11 pytest files
+  frontend/
+    package.json  vite.config.ts  tsconfig*.json  index.html
+    public/                   favicon.svg
+    src/
+      api/  components/  forms/  lib/  pages/  styles/
+    tests/                    9 Vitest files
+  e2e/                        playwright.config.ts  fixtures.ts  11 specs
+  docs/                       intent  spec  plan  STATUS  TECH_STACK  mockups/
+```
+
+The tables below say what each file does.
+
 ### Changed files
 
 | File | Change |
