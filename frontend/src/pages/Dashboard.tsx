@@ -1,0 +1,176 @@
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Link } from 'react-router-dom'
+import { useDashboard, useSetDone } from '../api/hooks'
+import { LateBadge } from '../components/Badges'
+import { useAppMeta } from '../components/MetaContext'
+import { PageHeader } from '../components/PageHeader'
+import { LoadingPanel, QueryBoundary } from '../components/states'
+import { Timeline } from '../components/Timeline'
+import { formatDate, monthLabel, monthLabelLong, monthName } from '../lib/dates'
+import { formatMoney, formatMoneyCompact } from '../lib/money'
+import { STAGE_COLOR, STAGE_TEXT } from '../lib/stages'
+import type { Dashboard as DashboardData, FollowUp } from '../lib/types'
+
+const axis = { fontSize: 11, fill: '#073B4C', opacity: 0.7 }
+const tooltipStyle = { borderRadius: 8, border: 'none', boxShadow: '0 8px 24px rgba(7,59,76,.18)', fontSize: 12 }
+
+function lastMonthName(today: string) {
+  const [y, m] = today.split('-').map(Number)
+  const prev = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`
+  return monthName(prev)
+}
+
+function greeting(): string {
+  const h = new Date().getHours()
+  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
+}
+
+function summaryLine(d: DashboardData): string {
+  const { revenue_won_cents: now, revenue_won_last_cents: last } = d.kpis
+  const prev = lastMonthName(d.today)
+  const rel = now > last ? `ahead of ${prev}` : now < last ? `behind ${prev}` : `level with ${prev}`
+  return `${greeting()}. Sales this month are ${rel}.`
+}
+
+function Kpi({ label, children, note }: { label: string; children: React.ReactNode; note: React.ReactNode }) {
+  return (
+    <div className="panel" data-testid="kpi">
+      <div className="text-[12.5px] font-medium opacity-70">{label}</div>
+      <div className="num my-1.5 text-[21px] font-semibold tracking-[-0.02em] xl:text-[27px]">{children}</div>
+      <div className="text-xs">{note}</div>
+    </div>
+  )
+}
+
+function countDiff(now: number, last: number, prev: string) {
+  const diff = now - last
+  if (diff === 0) return `Same as ${prev}`
+  const n = Math.abs(diff)
+  return `${n} ${diff > 0 ? 'more' : 'fewer'} than ${prev}`
+}
+
+function FollowUpRow({ f }: { f: FollowUp }) {
+  const { today } = useAppMeta()
+  const setDone = useSetDone()
+  const to = f.deal_id ? `/deals/${f.deal_id}` : `/contacts/${f.contact_id}`
+  const where = f.deal_name ? `${f.deal_name}${f.organization_name ? `, ${f.organization_name}` : ''}` : f.contact_name
+  return (
+    <li className="grid grid-cols-[18px_1fr_auto] items-center gap-3 py-2" data-testid="follow-up">
+      <input type="checkbox" className={`h-[18px] w-[18px] ${f.overdue ? 'accent-raspberry' : 'accent-sea'}`} checked={false} onChange={() => setDone.mutate({ id: f.id, done: true })} aria-label={`Mark done: ${f.description}`} />
+      <div className="min-w-0">
+        <b className="block truncate text-[13px] font-semibold">{f.description}</b>
+        <Link to={to} className="block truncate text-xs text-cerulean hover:underline">{where}</Link>
+      </div>
+      {f.overdue ? <LateBadge label={`Overdue · ${formatDate(f.follow_up_date, today)}`} /> : <span className="num text-[11px] whitespace-nowrap">{formatDate(f.follow_up_date, today)}</span>}
+    </li>
+  )
+}
+
+function Charts({ d }: { d: DashboardData }) {
+  const data = d.months.map((m) => ({ ...m, label: monthLabel(m.month), long: monthLabelLong(m.month) }))
+  return (
+    <div className="mb-4 grid grid-cols-[1.35fr_1fr] gap-4">
+      <section className="panel">
+        <h2 className="text-[15px] font-semibold">Revenue won by month</h2>
+        <p className="mb-3 text-xs opacity-65">{data[0].long} to {data[data.length - 1].long}, by close date</p>
+        <div role="img" aria-label="Line chart of revenue won per month" data-testid="revenue-chart" className="h-[230px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id="revFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#06D6A0" stopOpacity={0.28} />
+                  <stop offset="1" stopColor="#06D6A0" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke="#E3EAEC" vertical={false} />
+              <XAxis dataKey="label" tick={axis} tickLine={false} axisLine={false} interval={0} />
+              <YAxis tick={{ ...axis, fontFamily: 'JetBrains Mono' }} tickLine={false} axisLine={false} width={64} tickFormatter={(v: number) => (v === 0 ? '0' : formatMoneyCompact(v))} />
+              <Tooltip contentStyle={tooltipStyle} labelFormatter={(_l, p) => p?.[0]?.payload?.long ?? ''} formatter={(v) => [formatMoney(Number(v)), 'Revenue won']} />
+              <Area type="monotone" dataKey="revenue_cents" stroke="#06D6A0" strokeWidth={3} fill="url(#revFill)" dot={{ r: 3.5, fill: '#fff', stroke: '#06D6A0', strokeWidth: 2.5 }} activeDot={{ r: 5.5 }} isAnimationActive={false} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+        <table className="sr-only" data-testid="revenue-table"><caption>Revenue won by month</caption><tbody>{data.map((m) => <tr key={m.month}><th>{m.month}</th><td>{m.revenue_cents}</td></tr>)}</tbody></table>
+      </section>
+      <section className="panel">
+        <h2 className="text-[15px] font-semibold">Deals won and lost</h2>
+        <p className="mb-3 text-xs opacity-65">Count by month, {data[0].long} to {data[data.length - 1].long}</p>
+        <div role="img" aria-label="Bar chart of deals won and lost per month" data-testid="won-lost-chart" className="h-[230px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barGap={2}>
+              <CartesianGrid stroke="#E3EAEC" vertical={false} />
+              <XAxis dataKey="label" tick={axis} tickLine={false} axisLine={false} interval={0} />
+              <YAxis tick={{ ...axis, fontFamily: 'JetBrains Mono' }} tickLine={false} axisLine={false} width={28} allowDecimals={false} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(7,59,76,.05)' }} labelFormatter={(_l, p) => p?.[0]?.payload?.long ?? ''} />
+              <Bar dataKey="won" name="Won" fill="#06D6A0" radius={[3, 3, 0, 0]} maxBarSize={12} isAnimationActive={false} />
+              <Bar dataKey="lost" name="Lost" fill="#F78C6B" radius={[3, 3, 0, 0]} maxBarSize={12} isAnimationActive={false} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="mt-1.5 flex gap-3.5 text-xs">
+          <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-[3px] bg-sea" />Won</span>
+          <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-[3px] bg-coral" />Lost</span>
+        </div>
+        <table className="sr-only" data-testid="won-lost-table"><caption>Deals won and lost by month</caption><tbody>{data.map((m) => <tr key={m.month}><th>{m.month}</th><td>{m.won}</td><td>{m.lost}</td></tr>)}</tbody></table>
+      </section>
+    </div>
+  )
+}
+
+function Body({ d }: { d: DashboardData }) {
+  const { today } = useAppMeta()
+  const prev = lastMonthName(d.today)
+  const k = d.kpis
+  const diff = k.revenue_won_cents - k.revenue_won_last_cents
+  const upcoming = d.follow_ups.length - d.overdue_count
+  return (
+    <>
+      <div className="mb-4 grid grid-cols-4 gap-4">
+        <Kpi label="Revenue won this month" note={diff === 0 ? `Same as ${prev}` : <><b className="font-semibold text-sea-text">{formatMoney(diff, { signed: true })}</b> on {prev}</>}>
+          <span data-testid="kpi-revenue">{formatMoney(k.revenue_won_cents)}</span>
+        </Kpi>
+        <Kpi label="Deals won this month" note={countDiff(k.deals_won, k.deals_won_last, prev)}><span data-testid="kpi-won">{k.deals_won}</span></Kpi>
+        <Kpi label="Open pipeline" note={`${k.open_count} open ${k.open_count === 1 ? 'deal' : 'deals'}`}><span data-testid="kpi-open">{formatMoney(k.open_value_cents)}</span></Kpi>
+        <Kpi label="Expected revenue" note="Value times probability of close"><span data-testid="kpi-expected">{formatMoney(k.expected_cents)}</span></Kpi>
+      </div>
+      <Charts d={d} />
+      <div className="grid grid-cols-3 gap-4">
+        <section className="panel" data-testid="funnel">
+          <h2 className="text-[15px] font-semibold">Sales funnel</h2>
+          <p className="mb-3 text-xs opacity-65">Value of deals at each stage or later</p>
+          {d.funnel.map((f) => (
+            <div key={f.stage} className="mb-2.5 grid grid-cols-[104px_1fr] items-center gap-2.5" data-testid={`funnel-${f.stage}`}>
+              <div><b className="block text-[13px] font-semibold">{f.label}</b><span className="num text-[11px] opacity-65">{f.count} {f.count === 1 ? 'deal' : 'deals'}</span></div>
+              <div className="h-[30px] rounded-lg bg-page">
+                <div className="flex h-[30px] min-w-[96px] items-center rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap" style={{ width: `${Math.max(f.share * 100, 0)}%`, background: STAGE_COLOR[f.stage], color: STAGE_TEXT[f.stage] }}>
+                  <span className="num">{formatMoney(f.value_cents)}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </section>
+        <section className="panel" data-testid="follow-ups">
+          <h2 className="text-[15px] font-semibold">Follow-ups</h2>
+          <p className="mb-2 text-xs opacity-65">{d.overdue_count} overdue, {upcoming} coming up</p>
+          {d.follow_ups.length ? <ul>{d.follow_ups.map((f) => <FollowUpRow key={f.id} f={f} />)}</ul> : <p className="muted py-3">Nothing to follow up. Log an activity with a follow-up date to see it here.</p>}
+        </section>
+        <section className="panel" data-testid="recent-activity">
+          <h2 className="text-[15px] font-semibold">Recent activity</h2>
+          <p className="mb-2 text-xs opacity-65">Latest {d.recent_activity.length} entries</p>
+          <Timeline activities={d.recent_activity} showTarget emptyText="No activity yet." />
+        </section>
+      </div>
+      <span hidden data-today={today} />
+    </>
+  )
+}
+
+export function Dashboard() {
+  const q = useDashboard()
+  return (
+    <>
+      <PageHeader title="Dashboard" accent={q.data ? summaryLine(q.data) : undefined} />
+      <QueryBoundary query={q} rows={8}>{q.data ? <Body d={q.data} /> : <LoadingPanel />}</QueryBoundary>
+    </>
+  )
+}

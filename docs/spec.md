@@ -1,6 +1,6 @@
 # Spec: the Accountable MVP
 
-This spec turns `docs/intent.md` into requirements and a design. The stack is fixed by `docs/TECH_STACK.md`. Looks follow the brand skill (`.claude/skills/brand`) and the chosen mockup, `docs/mockups/mockup-d-combined.html` (screenshots beside it): the sidebar layout and dashboard from mockup A, and the pipeline board from mockup C. The mockup's sample figures and wording are placeholders. Where it differs from this spec, this spec rules.
+This spec turns `docs/intent.md` into requirements and a design. The stack is fixed by `docs/TECH_STACK.md`. Looks follow the brand skill (`.claude/skills/brand`) and the chosen mockup, `docs/mockups/mockup-d-combined.html` (screenshots beside it): the sidebar layout and dashboard from the first design, and the pipeline board from the second. The mockup's sample figures and wording are placeholders. Where it differs from this spec, this spec rules.
 
 ## Concerns
 
@@ -48,7 +48,7 @@ Numbered so tests and the status file can refer to them. Detail not repeated her
 
 ### Deals
 
-- R30. Table columns: name, organization, main contact, stage, value, probability, expected value, close date. Search covers name, organization and contact. Late deals show the close date in Raspberry with a "Late" badge.
+- R30. Table columns: name, organization, main contact, stage, value, probability, expected value, close date. Search covers name, organization and contact. Late deals show the close date in bold with a "Late" badge (a Raspberry dot on a Raspberry tint, see Look and feel).
 - R31. Add and edit: name and organization (required), main contact (optional, limited to the organization's contacts if there are any), stage (default New), value, probability (filled from the stage, editable), close date.
 - R32. Changing the stage in the form or on the board sets the probability to the new stage's usual figure and writes a `stage_change` activity. Editing the probability alone leaves it as typed until the stage changes.
 - R33. The detail page shows the fields, the organization and contact (linked), the timeline, and a button to log an activity.
