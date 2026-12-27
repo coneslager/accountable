@@ -42,7 +42,13 @@ The sample data uses dates relative to today, so late deals and overdue follow-u
 - **Seed counts.** 12 organizations, 30 contacts (10 leads, 8 qualified, 12 customers, 3 with no organization), 35 deals (8 won, 4 lost, 23 open, 4 late, 2 with a hand-set probability), 60 activities (3 overdue and 5 upcoming follow-ups).
 - **The end-to-end tests** run the app on ports 8101 and 5274 with their own database in `e2e/.tmp`, and fix today at 2026-06-15 in both the server and the browser. Each test starts from freshly seeded data. Vite is started with `--bypass-lock` so the tests also run while `npm run dev` is open.
 
+## Mockup comparison
+
+The Dashboard and Pipeline were compared with `docs/mockups/mockup-d-combined.html` at 1440px and the differences fixed: straight revenue line with a larger latest point, follow-up checkboxes and overdue labels, one-row recent activity, white late cards, no dots in column headings, two sidebar icons and small spacing. Below 1280px the sales funnel takes its own row.
+
+Kept on purpose, mostly because the spec overrides the mockup: 10 recent entries, Cerulean links, 12px panel corners, month ranges with years under the charts, and years on dates outside the current year.
+
 ## Still to do
 
-- **Criterion 8.** The tests and my own screenshot checks at 1280px and 1024px (saved in `e2e/.tmp/screens` after each `npm test`) are not a substitute for someone using every section and action by hand and comparing each screen with `docs/mockups/mockup-d-combined.html`.
-- **Commit.** Nothing is committed. Stage files by name, so `AGENTS.md`, `.claude/` and `.mcp.json` stay out of it.
+- **Criterion 8.** The tests and my own screenshot checks at 1280px and 1024px (saved in `e2e/.tmp/screens` after each `npm test`) are not a substitute for someone using every section and action by hand and comparing the other screens with the look of `docs/mockups/mockup-d-combined.html`.
+- **Commit.** The mockup fixes are not committed.

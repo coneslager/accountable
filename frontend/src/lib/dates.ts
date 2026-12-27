@@ -69,6 +69,12 @@ export function formatWhen(isoUtc: string, today: string): string {
   return `${formatDate(day, today)}, ${time}`
 }
 
+/** For narrow lists: "Today, 09:14", "Yesterday", "15 Dec". */
+export function formatWhenShort(isoUtc: string, today: string): string {
+  const full = formatWhen(isoUtc, today)
+  return full.startsWith('Today') ? full : full.split(',')[0]
+}
+
 /** Value for a datetime-local input, from a UTC timestamp. */
 export function toLocalInput(isoUtc: string): string {
   const d = new Date(isoUtc)

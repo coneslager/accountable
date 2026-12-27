@@ -1,6 +1,6 @@
 import { ArrowRight, Check, FileText, Mail, Pencil, Phone, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { formatDate, formatWhen, isOverdue } from '../lib/dates'
+import { formatDate, formatWhen, formatWhenShort, isOverdue } from '../lib/dates'
 import type { Activity, ActivityType } from '../lib/types'
 import { LateBadge } from './Badges'
 import { useAppMeta } from './MetaContext'
@@ -20,6 +20,8 @@ interface Props {
   /** Show which deal or contact each entry belongs to (recent activity). */
   showTarget?: boolean
   emptyText?: string
+  /** The dashboard's one-row layout, with the time at the right. */
+  compact?: boolean
 }
 
 function TargetLink({ a }: { a: Activity }) {
@@ -33,7 +35,7 @@ function TargetLink({ a }: { a: Activity }) {
   )
 }
 
-export function Timeline({ activities, onEdit, onDelete, onToggleDone, showTarget, emptyText = 'Nothing logged yet.' }: Props) {
+export function Timeline({ activities, onEdit, onDelete, onToggleDone, showTarget, emptyText = 'Nothing logged yet.', compact }: Props) {
   const { today } = useAppMeta()
   if (!activities.length) return <p className="muted py-4">{emptyText}</p>
   return (
@@ -42,16 +44,16 @@ export function Timeline({ activities, onEdit, onDelete, onToggleDone, showTarge
         const { icon: Icon, bg, label } = ICON[a.type]
         const canEdit = a.type !== 'stage_change' && onEdit
         return (
-          <li key={a.id} className="grid grid-cols-[30px_1fr_auto] items-start gap-3 py-2.5" data-testid="timeline-entry">
+          <li key={a.id} className={`grid grid-cols-[30px_1fr_auto] gap-3 ${compact ? 'items-center py-[9px]' : 'items-start py-2.5'}`} data-testid="timeline-entry">
             <span className="grid h-[30px] w-[30px] place-items-center rounded-[9px]" style={{ background: bg }} title={label}>
               <Icon size={15} strokeWidth={2} aria-label={label} />
             </span>
             <div className="min-w-0">
-              <div className="font-semibold break-words">{a.description}</div>
-              <div className="text-xs opacity-70">
+              <div className={`font-semibold break-words ${compact ? 'text-[13px]' : ''}`}>{a.description}</div>
+              <div className={compact ? 'text-xs' : 'text-xs opacity-70'}>
                 {showTarget && <TargetLink a={a} />}
-                {showTarget && <span> · </span>}
-                <span className="num">{formatWhen(a.occurred_at, today)}</span>
+                {showTarget && !compact && <span> · </span>}
+                {!compact && <span className="num">{formatWhen(a.occurred_at, today)}</span>}
               </div>
               {a.follow_up_date && onToggleDone && (
                 <div className="mt-1.5 flex items-center gap-2 text-xs">
@@ -76,6 +78,7 @@ export function Timeline({ activities, onEdit, onDelete, onToggleDone, showTarge
                 </div>
               )}
             </div>
+            {compact && <span className="num text-[11px] whitespace-nowrap">{formatWhenShort(a.occurred_at, today)}</span>}
             {(canEdit || onDelete) && (
               <div className="flex gap-0.5">
                 {canEdit && (

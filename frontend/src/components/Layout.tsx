@@ -1,12 +1,13 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { Briefcase, Building2, Columns3, LayoutDashboard, User } from 'lucide-react'
+import { Briefcase, LayoutDashboard, User } from 'lucide-react'
+import { OrganizationIcon, PipelineIcon } from './NavIcons'
 
 const NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/organizations', label: 'Organizations', icon: Building2 },
+  { to: '/organizations', label: 'Organizations', icon: OrganizationIcon },
   { to: '/contacts', label: 'Contacts', icon: User },
   { to: '/deals', label: 'Deals', icon: Briefcase },
-  { to: '/pipeline', label: 'Pipeline', icon: Columns3 },
+  { to: '/pipeline', label: 'Pipeline', icon: PipelineIcon },
 ]
 
 export function Sidebar() {
@@ -38,7 +39,7 @@ export function Layout() {
   return (
     <div className="flex min-h-screen">
       <Sidebar />
-      <main className="min-w-0 flex-1 px-6 pt-[30px] xl:px-8 pb-10">
+      <main className="min-w-0 flex-1 px-6 pt-[30px] pb-10 xl:px-[34px]">
         <Outlet />
       </main>
     </div>

@@ -1,4 +1,5 @@
-// Runs the backend, frontend and end-to-end suites in order and fails if any fails.
+// Runs the backend, frontend and end-to-end suites, always all three, and exits 1 if any of them fails.
+// `npm test backend` (or frontend, end-to-end) runs just that one.
 import path from 'node:path'
 import { root, runToEnd, vitestBin, playwrightBin } from './lib.mjs'
 
@@ -8,15 +9,21 @@ const steps = [
   ['End-to-end tests (Playwright)', process.execPath, [playwrightBin, 'test', '--config', 'e2e/playwright.config.ts'], {}],
 ]
 const only = process.argv[2]
-let failed = false
+const results = []
 for (const [i, [name, cmd, args, opts]] of steps.entries()) {
   if (only && !name.toLowerCase().includes(only.toLowerCase())) continue
-  console.log(`\n=== ${i + 1}/3 ${name} ===\n`)
+  console.log(`\n=== ${i + 1}/${steps.length} ${name} ===\n`)
   const code = await runToEnd(cmd, args, opts)
-  if (code !== 0) {
-    console.error(`\n${name} failed.`)
-    failed = true
-    break
-  }
+  results.push([name, code === 0])
 }
-process.exit(failed ? 1 : 0)
+
+console.log('\n=== Summary ===')
+for (const [name, ok] of results) console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`)
+if (!results.length) {
+  console.error(`No test suite matches "${only}".`)
+  process.exit(1)
+}
+const failed = results.filter(([, ok]) => !ok)
+if (failed.length) console.error(`\n${failed.length} of ${results.length} suites failed.`)
+else console.log('\nAll suites passed.')
+process.exit(failed.length ? 1 : 0)

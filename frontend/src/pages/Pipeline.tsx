@@ -40,10 +40,10 @@ function Card({ deal, index }: { deal: Deal; index: number }) {
             onKeyDown={(e) => {
               if (e.key === 'Enter') nav(`/deals/${deal.id}`)
             }}
-            className={`mb-2.5 cursor-grab rounded-[10px] p-3 ${deal.is_late ? 'bg-[#fdebef]' : 'bg-white'} ${snapshot.isDragging ? 'shadow-[0_14px_28px_rgba(7,59,76,.22)]' : ''}`}
+            className={`mb-[9px] cursor-grab rounded-[10px] bg-white p-3 ${snapshot.isDragging ? 'shadow-[0_14px_28px_rgba(7,59,76,.22)]' : ''}`}
           >
             <div className="text-[13.5px] leading-tight font-semibold">{deal.name}</div>
-            <div className="mt-0.5 mb-2 text-xs opacity-70">{deal.organization_name}</div>
+            <div className="mt-0.5 mb-[9px] text-xs opacity-70">{deal.organization_name}</div>
             <div className="flex items-center justify-between text-xs">
               <Money cents={deal.value_cents} className="font-semibold" />
               <span className="num">{deal.probability}%</span>
@@ -94,7 +94,7 @@ export function Pipeline() {
           <div><small className="block text-xs opacity-65">Open value</small><b className="num text-[28px] font-semibold" data-testid="open-value"><Money cents={t.openValue} /></b></div>
           <div><small className="block text-xs opacity-65">Expected revenue</small><b className="num text-[28px] font-semibold" data-testid="expected-revenue"><Money cents={t.expected} /></b></div>
           <div><small className="block text-xs opacity-65">Open deals</small><b className="num text-[28px] font-semibold" data-testid="open-count">{t.openCount}</b></div>
-          <button type="button" className="btn btn-primary ml-auto" onClick={() => setAdding('any')}><Plus size={17} /> Add deal</button>
+          <button type="button" className="btn btn-primary ml-auto rounded-[10px] py-2.5" onClick={() => setAdding('any')}><Plus size={17} /> Add deal</button>
         </div>
         {error && <p role="alert" className="mt-3 rounded-lg bg-raspberry/15 px-3 py-2">{error}</p>}
         <div className="mt-3 mb-2 flex h-10 gap-[3px] overflow-hidden rounded-xl" aria-label="Value by stage" role="img">
@@ -112,12 +112,12 @@ export function Pipeline() {
                 const ct = t.columns.find((c) => c.stage === col.stage)!
                 return (
                   <section key={col.stage} className="rounded-2xl p-3" style={{ background: STAGE_TINT[col.stage] }} aria-label={`${col.label} column`} data-testid={`column-${col.stage}`}>
-                    <div className="px-1 pb-3">
+                    <div className="px-1 pt-0.5 pb-3">
                       <div className="flex items-center justify-between text-sm font-bold">
-                        <span className="flex items-center gap-2"><i className="h-[11px] w-[11px] rounded-full" style={{ background: STAGE_COLOR[col.stage] }} />{col.label}</span>
+                        <span>{col.label}</span>
                         <em className="num font-semibold not-italic opacity-70" data-testid={`count-${col.stage}`}>{ct.count}</em>
                       </div>
-                      <div className="num mt-1 text-[11.5px] leading-normal">
+                      <div className="num mt-1 text-[11.5px] leading-normal opacity-85">
                         <div data-testid={`value-${col.stage}`}><Money cents={ct.value} /></div>
                         {ct.expected !== null && <div data-testid={`expected-${col.stage}`}>Exp. <Money cents={ct.expected} /></div>}
                       </div>
