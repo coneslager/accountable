@@ -51,4 +51,3 @@ Kept on purpose, mostly because the spec overrides the mockup: 10 recent entries
 ## Still to do
 
 - **Criterion 8.** The tests and my own screenshot checks at 1280px and 1024px (saved in `e2e/.tmp/screens` after each `npm test`) are not a substitute for someone using every section and action by hand and comparing the other screens with the look of `docs/mockups/mockup-d-combined.html`.
-- **Commit.** The mockup fixes are not committed.
