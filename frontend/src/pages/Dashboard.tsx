@@ -1,13 +1,17 @@
+import { useState } from 'react'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Link } from 'react-router-dom'
+import { Plus } from 'lucide-react'
+import { errorMessage } from '../api/client'
 import { useDashboard, useSetDone } from '../api/hooks'
 import { useAppMeta } from '../components/MetaContext'
 import { PageHeader } from '../components/PageHeader'
 import { LoadingPanel, QueryBoundary } from '../components/states'
 import { Timeline } from '../components/Timeline'
+import { ActivityDrawer } from '../forms/ActivityForm'
 import { formatDate, monthLabel, monthLabelLong, monthName } from '../lib/dates'
 import { formatMoney, formatMoneyCompact } from '../lib/money'
-import { STAGE_COLOR, STAGE_TEXT } from '../lib/stages'
+import { STAGE_COLOR } from '../lib/stages'
 import type { Dashboard as DashboardData, FollowUp } from '../lib/types'
 
 const axis = { fontSize: 11, fill: '#073B4C', opacity: 0.7 }
@@ -63,6 +67,7 @@ function FollowUpRow({ f }: { f: FollowUp }) {
       <span className={`num col-start-2 justify-self-start text-[11px] whitespace-nowrap min-[1400px]:col-start-3 ${f.overdue ? 'rounded-md bg-raspberry/15 px-[7px] py-0.5 font-semibold' : ''}`}>
         {f.overdue ? 'Overdue · ' : ''}{formatDate(f.follow_up_date, today)}
       </span>
+      {setDone.isError && <p role="alert" className="col-span-full rounded-lg bg-raspberry/15 px-3 py-2 text-xs">Not marked done. {errorMessage(setDone.error)}</p>}
     </li>
   )
 }
@@ -123,6 +128,7 @@ function Charts({ d }: { d: DashboardData }) {
 
 function Body({ d }: { d: DashboardData }) {
   const { today } = useAppMeta()
+  const [logging, setLogging] = useState(false)
   const prev = lastMonthName(d.today)
   const k = d.kpis
   const diff = k.revenue_won_cents - k.revenue_won_last_cents
@@ -144,11 +150,13 @@ function Body({ d }: { d: DashboardData }) {
           <p className="mb-3 text-xs opacity-65">Value of deals at each stage or later</p>
           {d.funnel.map((f) => (
             <div key={f.stage} className="mb-2.5 grid grid-cols-[104px_1fr] items-center gap-2.5" data-testid={`funnel-${f.stage}`}>
-              <div><b className="block text-[13px] font-semibold">{f.label}</b><span className="num text-[11px] opacity-65">{f.count} {f.count === 1 ? 'deal' : 'deals'}</span></div>
+              <div>
+                <b className="block text-[13px] font-semibold">{f.label}</b>
+                <span className="num block text-xs font-semibold whitespace-nowrap">{formatMoney(f.value_cents)}</span>
+                <span className="num text-[11px] opacity-65">{f.count} {f.count === 1 ? 'deal' : 'deals'}</span>
+              </div>
               <div className="h-[30px] rounded-lg bg-page">
-                <div className="flex h-[30px] min-w-[96px] items-center rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap" style={{ width: `${Math.max(f.share * 100, 0)}%`, background: STAGE_COLOR[f.stage], color: STAGE_TEXT[f.stage] }}>
-                  <span className="num">{formatMoney(f.value_cents)}</span>
-                </div>
+                <div data-testid="funnel-bar" className="h-[30px] rounded-lg" style={{ width: `${f.share * 100}%`, background: STAGE_COLOR[f.stage] }} />
               </div>
             </div>
           ))}
@@ -156,15 +164,23 @@ function Body({ d }: { d: DashboardData }) {
         <section className="panel" data-testid="follow-ups">
           <h2 className="mb-0.5 text-[15px] font-semibold">Follow-ups</h2>
           <p className="mb-2 text-xs opacity-65">{d.overdue_count} overdue, {upcoming} coming up</p>
-          {d.follow_ups.length ? <ul>{d.follow_ups.map((f) => <FollowUpRow key={f.id} f={f} />)}</ul> : <p className="muted py-3">Nothing to follow up. Log an activity with a follow-up date to see it here.</p>}
+          {d.follow_ups.length ? <ul>{d.follow_ups.map((f) => <FollowUpRow key={f.id} f={f} />)}</ul> : (
+            <div className="py-3">
+              <p className="muted">Nothing to follow up. Log an activity with a follow-up date to see it here.</p>
+              <button type="button" className="btn btn-secondary mt-3" onClick={() => setLogging(true)}>
+                <Plus size={16} /> Add follow-up
+              </button>
+            </div>
+          )}
         </section>
         <section className="panel" data-testid="recent-activity">
           <h2 className="mb-0.5 text-[15px] font-semibold">Recent activity</h2>
           <p className="mb-2 text-xs opacity-65">Latest {d.recent_activity.length} entries</p>
-          <Timeline activities={d.recent_activity} showTarget compact emptyText="No activity yet." />
+          <Timeline activities={d.recent_activity} showTarget compact emptyText="No activity yet." onAdd={() => setLogging(true)} />
         </section>
       </div>
       <span hidden data-today={today} />
+      {logging && <ActivityDrawer onClose={() => setLogging(false)} />}
     </>
   )
 }

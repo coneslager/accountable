@@ -34,7 +34,7 @@ export function DeleteDialog({ target, onClose, onDeleted }: { target: DeleteTar
     : impact.data
       ? impactLines(impact.data)
       : impact.isError
-        ? [errorMessage(impact.error)]
+        ? [`Couldn't check what is linked, so nothing can be deleted yet. Close this and try again. ${errorMessage(impact.error)}`]
         : []
 
   return (
@@ -42,6 +42,7 @@ export function DeleteDialog({ target, onClose, onDeleted }: { target: DeleteTar
       title={isActivity ? 'Delete this activity?' : `Delete ${target.name}?`}
       lines={lines}
       loading={!isActivity && impact.isPending}
+      blocked={!isActivity && !impact.data}
       busy={del.isPending}
       error={error}
       onConfirm={confirm}

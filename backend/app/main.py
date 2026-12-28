@@ -4,6 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .db import create_tables, database_path, make_engine
 from .routes import activities, contacts, dashboard, deals, meta, organizations
@@ -54,6 +55,8 @@ def create_app(db_path: Path | str | None = None, seed_if_new: bool = True) -> F
 
     app = FastAPI(title="Accountable", lifespan=lifespan)
     app.state.engine = engine
+    # The data is private and there is no sign-in, so a web page that points its own name here is refused.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
     @app.exception_handler(RuleError)
     async def _rule_error(_req: Request, exc: RuleError):

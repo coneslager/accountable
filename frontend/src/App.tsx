@@ -1,5 +1,6 @@
+import { useEffect, useRef } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { useMeta } from './api/hooks'
+import { useMeta, useRefreshAll } from './api/hooks'
 import { Layout } from './components/Layout'
 import { MetaProvider } from './components/MetaContext'
 import { ErrorPanel, LoadingPanel } from './components/states'
@@ -12,7 +13,16 @@ import { ContactDetail, DealDetail, OrganizationDetail } from './pages/detail'
 
 export default function App() {
   const meta = useMeta()
-  if (meta.isError)
+  const refresh = useRefreshAll()
+  const today = meta.data?.today
+  const seen = useRef(today)
+  useEffect(() => {
+    // A new day changes what is late or overdue, so fetch everything again.
+    if (seen.current && today !== seen.current) refresh()
+    seen.current = today
+  }, [today, refresh])
+  // A failed background check must not replace a working screen (and any open form).
+  if (meta.isError && !meta.data)
     return (
       <div className="mx-auto max-w-lg p-10">
         <ErrorPanel message={meta.error instanceof Error ? meta.error.message : 'Try again.'} onRetry={() => meta.refetch()} />

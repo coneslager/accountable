@@ -20,7 +20,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.engine import Engine
 
-DEFAULT_DB_PATH = Path(__file__).resolve().parents[1] / "data" / "accountable.db"
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DB_PATH = ROOT / "backend" / "data" / "accountable.db"
 
 STAGE_KEYS = ("new", "qualified", "proposal", "negotiation", "won", "lost")
 STATUS_KEYS = ("lead", "qualified", "customer")
@@ -97,9 +98,19 @@ activities = Table(
     Index("ix_activities_follow_up_date", "follow_up_date"),
 )
 
+# The close date a deal had before it was Won or Lost, so reopening it can put that date back.
+# A table of its own, so `create_all` adds it to a database that already exists.
+reopen_dates = Table(
+    "reopen_dates",
+    metadata,
+    Column("deal_id", Integer, ForeignKey("deals.id", ondelete="CASCADE"), primary_key=True),
+    Column("close_date", Date),
+)
+
 
 def database_path() -> Path:
-    return Path(os.environ.get("ACCOUNTABLE_DB") or DEFAULT_DB_PATH)
+    # A relative path is read from the repo root, so `dev` and `seed` open the same file.
+    return ROOT / (os.environ.get("ACCOUNTABLE_DB") or DEFAULT_DB_PATH)
 
 
 def make_engine(path: Path | str | None = None) -> Engine:

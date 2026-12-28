@@ -49,12 +49,25 @@ export function QueryBoundary({
   children,
   rows,
 }: {
-  query: { isPending: boolean; isError: boolean; error: unknown; refetch: () => unknown }
+  query: { data?: unknown; isPending: boolean; isError: boolean; error: unknown; refetch: () => unknown }
   children: ReactNode
   rows?: number
 }) {
-  if (query.isError)
-    return <ErrorPanel message={query.error instanceof Error ? query.error.message : 'Try again.'} onRetry={() => query.refetch()} />
+  const message = query.error instanceof Error ? query.error.message : 'Try again.'
+  if (query.isError && query.data === undefined) return <ErrorPanel message={message} onRetry={() => query.refetch()} />
   if (query.isPending) return <LoadingPanel rows={rows} />
-  return <>{children}</>
+  // A failed refresh keeps the screen (and any open form) and says it may be out of date.
+  return (
+    <>
+      {query.isError && (
+        <p role="alert" className="mb-3 rounded-lg bg-raspberry/15 px-3 py-2">
+          Couldn't refresh, so this may be out of date. {message}{' '}
+          <button type="button" className="font-semibold underline" onClick={() => query.refetch()}>
+            Try again
+          </button>
+        </p>
+      )}
+      {children}
+    </>
+  )
 }

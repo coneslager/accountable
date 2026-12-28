@@ -91,7 +91,7 @@ The tables below say what each file does.
 
 ## Order of work
 
-Each phase ends in something that runs, passes its own tests and gets a `docs/STATUS.md` update and a commit. Commits name their files, so the uncommitted `AGENTS.md`, `docs/BRAND.md`, `.claude/` and `.mcp.json` don't get swept in.
+Each phase ends in something that runs, passes its own tests and gets a `docs/STATUS.md` update and a commit. Commits name their files. `AGENTS.md`, `.claude/` (which holds the brand skill, once `docs/BRAND.md`) and `.mcp.json` are project files and are committed.
 
 ### Phase 0: Scaffold and commands
 

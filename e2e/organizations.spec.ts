@@ -75,7 +75,7 @@ test('the detail page shows contacts and deals, and edits persist', async ({ pag
   }
   await expect(page.locator('section', { has: page.getByRole('heading', { name: 'Activity', exact: true }) }).getByTestId('timeline-entry').first()).toBeVisible()
 
-  await page.getByRole('button', { name: 'Edit' }).click()
+  await page.getByRole('button', { name: 'Edit', exact: true }).click()
   const drawer = page.getByRole('dialog', { name: 'Edit organization' })
   await drawer.getByLabel('Notes').fill('Renewal due in the spring.')
   await drawer.getByRole('button', { name: 'Save' }).click()

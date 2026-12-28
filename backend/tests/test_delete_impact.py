@@ -80,7 +80,7 @@ def test_a_failure_leaves_nothing_half_deleted(client, world, monkeypatch):
         raise RuntimeError("disk on fire")
 
     monkeypatch.setattr(deals_service, "renumber", boom)
-    safe = TestClient(client.app, raise_server_exceptions=False)
+    safe = TestClient(client.app, base_url="http://127.0.0.1", raise_server_exceptions=False)
     assert safe.delete(f"/api/organizations/{world['org']['id']}").status_code == 500
     assert len(client.get("/api/deals").json()) == 3
     assert len(client.get("/api/organizations").json()) == 1

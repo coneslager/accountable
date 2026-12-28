@@ -1,4 +1,4 @@
-import { ArrowRight, Check, FileText, Mail, Pencil, Phone, Trash2 } from 'lucide-react'
+import { ArrowRight, Check, FileText, Mail, Pencil, Phone, Plus, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { formatDate, formatWhen, formatWhenShort, isOverdue } from '../lib/dates'
 import type { Activity, ActivityType } from '../lib/types'
@@ -20,6 +20,8 @@ interface Props {
   /** Show which deal or contact each entry belongs to (recent activity). */
   showTarget?: boolean
   emptyText?: string
+  /** Offered on an empty list (R6). */
+  onAdd?: () => void
   /** The dashboard's one-row layout, with the time at the right. */
   compact?: boolean
 }
@@ -35,9 +37,19 @@ function TargetLink({ a }: { a: Activity }) {
   )
 }
 
-export function Timeline({ activities, onEdit, onDelete, onToggleDone, showTarget, emptyText = 'Nothing logged yet.', compact }: Props) {
+export function Timeline({ activities, onEdit, onDelete, onToggleDone, showTarget, emptyText = 'Nothing logged yet.', onAdd, compact }: Props) {
   const { today } = useAppMeta()
-  if (!activities.length) return <p className="muted py-4">{emptyText}</p>
+  if (!activities.length)
+    return (
+      <div className="py-4">
+        <p className="muted">{emptyText}</p>
+        {onAdd && (
+          <button type="button" className="btn btn-secondary mt-3" onClick={onAdd}>
+            <Plus size={16} /> Log activity
+          </button>
+        )}
+      </div>
+    )
   return (
     <ul className="divide-y-0" aria-label="Timeline">
       {activities.map((a) => {

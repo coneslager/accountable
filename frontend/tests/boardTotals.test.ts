@@ -60,6 +60,11 @@ describe('applyMove', () => {
     const moved = applyMove(base(), 3, 'lost', 0, PROB)
     expect(moved.find((c) => c.stage === 'lost')!.deals[0]).toMatchObject({ id: 3, probability: 0 })
   })
+  it('drops the late mark when a card is closed, and keeps it between open stages', () => {
+    const b = board([{ ...deal(1, 'new', 1000), is_late: true }])
+    const lateIn = (stage: StageKey) => applyMove(b, 1, stage, 0, PROB).flatMap((c) => c.deals)[0].is_late
+    expect([lateIn('won'), lateIn('lost'), lateIn('proposal')]).toEqual([false, false, true])
+  })
   it('clamps an index past the end', () => {
     const moved = applyMove(base(), 1, 'qualified', 99, PROB)
     expect(moved.find((c) => c.stage === 'qualified')!.deals.map((d) => d.id)).toEqual([1])

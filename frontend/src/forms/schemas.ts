@@ -39,13 +39,17 @@ export const dealSchema = z.object({
 })
 export type DealValues = z.infer<typeof dealSchema>
 
-export const activitySchema = z.object({
-  type: z.enum(['note', 'call', 'email']),
-  description: z.string().trim().min(1, 'Description is required.'),
-  occurred_at: z.string().min(1, 'Choose a date and time.'),
-  follow_up_date: z.string(),
-  done: z.boolean(),
-})
+export const activitySchema = z
+  .object({
+    contact_id: z.string(),
+    deal_id: z.string(),
+    type: z.enum(['note', 'call', 'email']),
+    description: z.string().trim().min(1, 'Description is required.'),
+    occurred_at: z.string().min(1, 'Choose a date and time.'),
+    follow_up_date: z.string(),
+    done: z.boolean(),
+  })
+  .refine((v) => v.contact_id || v.deal_id, { path: ['contact_id'], message: 'Choose a contact or a deal.', when: () => true })
 export type ActivityValues = z.infer<typeof activitySchema>
 
 /** The probability a stage fills in when it is chosen (R31, R32). */
@@ -54,8 +58,10 @@ export function probabilityForStage(stage: StageKey, probabilities: Record<Stage
 }
 
 /** R31: limited to the organization's contacts if it has any, otherwise contacts with no organization. */
-export function contactChoices(contacts: Contact[], organizationId: number | null): Contact[] {
-  if (organizationId === null) return []
+export function contactChoices(contacts: Contact[], organizationId: number | null, keepId: number | null = null): Contact[] {
+  const kept = contacts.find((c) => c.id === keepId)
+  if (organizationId === null) return kept ? [kept] : []
   const theirs = contacts.filter((c) => c.organization_id === organizationId)
-  return theirs.length ? theirs : contacts.filter((c) => c.organization_id === null)
+  const choices = theirs.length ? theirs : contacts.filter((c) => c.organization_id === null)
+  return kept && !choices.includes(kept) ? [...choices, kept] : choices
 }

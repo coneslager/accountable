@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { errorMessage } from '../api/client'
 import { useActivities, useContact, useDeal, useOrganization, useSetDone } from '../api/hooks'
 import { StageBadge, StatusBadge } from '../components/Badges'
 import { DeleteDialog, type DeleteTarget } from '../components/DeleteDialog'
@@ -61,7 +62,7 @@ function PanelTitle({ children, action }: { children: ReactNode; action?: ReactN
   )
 }
 
-function ActivityPanel({ filter, target, title = 'Timeline' }: { filter: { contact_id?: number; deal_id?: number; organization_id?: number }; target?: { contactId?: number; dealId?: number }; title?: string }) {
+function ActivityPanel({ filter, target, organizationId, title = 'Timeline' }: { organizationId?: number; filter: { contact_id?: number; deal_id?: number; organization_id?: number }; target?: { contactId?: number; dealId?: number }; title?: string }) {
   const q = useActivities(filter)
   const setDone = useSetDone()
   const [editing, setEditing] = useState<Activity | 'new' | null>(null)
@@ -70,7 +71,7 @@ function ActivityPanel({ filter, target, title = 'Timeline' }: { filter: { conta
     <section className="panel">
       <PanelTitle
         action={
-          target && (
+          (target || organizationId !== undefined) && (
             <button type="button" className="btn btn-primary" onClick={() => setEditing('new')}>
               <Plus size={16} /> Log activity
             </button>
@@ -79,17 +80,19 @@ function ActivityPanel({ filter, target, title = 'Timeline' }: { filter: { conta
       >
         {title}
       </PanelTitle>
+      {setDone.isError && <p role="alert" className="mb-2 rounded-lg bg-raspberry/15 px-3 py-2">That change wasn't saved. {errorMessage(setDone.error)}</p>}
       <QueryBoundary query={q} rows={3}>
         <Timeline
           activities={q.data ?? []}
           showTarget={!target}
-          onEdit={target ? setEditing : undefined}
-          onDelete={target ? (a) => setDeleting({ kind: 'activities', id: a.id, name: a.description }) : undefined}
+          onEdit={setEditing}
+          onAdd={target || organizationId !== undefined ? () => setEditing('new') : undefined}
+          onDelete={(a) => setDeleting({ kind: 'activities', id: a.id, name: a.description })}
           onToggleDone={(a, done) => setDone.mutate({ id: a.id, done })}
           emptyText="Nothing logged yet."
         />
       </QueryBoundary>
-      {editing && target && <ActivityDrawer record={editing === 'new' ? null : editing} contactId={target.contactId} dealId={target.dealId} onClose={() => setEditing(null)} />}
+      {editing && <ActivityDrawer record={editing === 'new' ? null : editing} contactId={target?.contactId} dealId={target?.dealId} organizationId={organizationId} onClose={() => setEditing(null)} />}
       {deleting && <DeleteDialog target={deleting} onClose={() => setDeleting(null)} />}
     </section>
   )
@@ -176,7 +179,8 @@ export function OrganizationDetail() {
               <PanelTitle action={<button type="button" className="btn btn-secondary" onClick={() => setAddDeal(true)}><Plus size={16} /> Add deal</button>}>Deals</PanelTitle>
               <DealList deals={o.deals} empty="No deals yet." />
             </section>
-            <ActivityPanel filter={{ organization_id: id }} title="Activity" />
+            {/* Nothing to log against until there is a contact or a deal; their add buttons are above. */}
+            <ActivityPanel filter={{ organization_id: id }} organizationId={o.contacts.length || o.deals.length ? id : undefined} title="Activity" />
           </Layout2>
           {edit && <OrganizationDrawer record={o} onClose={() => setEdit(false)} />}
           {addContact && <ContactDrawer defaultOrganizationId={id} onClose={() => setAddContact(false)} />}
@@ -194,6 +198,7 @@ export function ContactDetail() {
   const nav = useNavigate()
   const [edit, setEdit] = useState(false)
   const [del, setDel] = useState(false)
+  const [addDeal, setAddDeal] = useState(false)
   const c = q.data
   return (
     <QueryBoundary query={q}>
@@ -215,11 +220,12 @@ export function ContactDetail() {
             }
           >
             <section className="panel">
-              <PanelTitle>Deals</PanelTitle>
+              <PanelTitle action={<button type="button" className="btn btn-secondary" onClick={() => setAddDeal(true)}><Plus size={16} /> Add deal</button>}>Deals</PanelTitle>
               <DealList deals={c.deals} empty="No deals with this contact yet." />
             </section>
             <ActivityPanel filter={{ contact_id: id }} target={{ contactId: id }} />
           </Layout2>
+          {addDeal && <DealDrawer defaults={{ contact_id: id, organization_id: c.organization_id ?? undefined }} onClose={() => setAddDeal(false)} />}
           {edit && <ContactDrawer record={c} onClose={() => setEdit(false)} />}
           {del && <DeleteDialog target={{ kind: 'contacts', id, name: c.name }} onClose={() => setDel(false)} onDeleted={() => nav('/contacts')} />}
         </>

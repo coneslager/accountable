@@ -6,12 +6,14 @@ export interface ConfirmDialogProps {
   confirmLabel?: string
   busy?: boolean
   loading?: boolean
+  /** Stops the confirm button, for when what will be deleted isn't known. */
+  blocked?: boolean
   error?: string | null
   onConfirm: () => void
   onCancel: () => void
 }
 
-export function ConfirmDialog({ title, lines, confirmLabel = 'Delete', busy, loading, error, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({ title, lines, confirmLabel = 'Delete', busy, loading, blocked, error, onConfirm, onCancel }: ConfirmDialogProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel()
     document.addEventListener('keydown', onKey)
@@ -37,7 +39,7 @@ export function ConfirmDialog({ title, lines, confirmLabel = 'Delete', busy, loa
           <button type="button" className="btn btn-secondary" onClick={onCancel}>
             Cancel
           </button>
-          <button type="button" className="btn btn-danger" onClick={onConfirm} disabled={busy || loading}>
+          <button type="button" className="btn btn-danger" onClick={onConfirm} disabled={busy || loading || blocked}>
             {confirmLabel}
           </button>
         </div>

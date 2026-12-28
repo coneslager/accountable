@@ -44,6 +44,7 @@ export function applyMove<C extends Pick<PipelineColumn, 'stage' | 'deals'>>(
     ...card,
     stage: toStage,
     probability: card.stage === toStage ? card.probability : probabilities[toStage],
+    is_late: card.is_late && OPEN_STAGES.includes(toStage),
   }
   return columns.map((c) => {
     const rest = c.deals.filter((d) => d.id !== dealId)

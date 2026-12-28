@@ -16,7 +16,7 @@ Read these first. Each one says what I assumed, so building can go ahead, but th
 8. **The brand fonts normally load from Google Fonts**, which breaks the offline requirement. I bundle them with `@fontsource` packages instead.
 9. **Sample data has to move with the calendar.** "A few running late" and "follow-ups due soon" only hold if the dates are relative to the day of seeding. The seed script writes dates as offsets from today. It means the sample data differs a little each time it's reset.
 10. **"Won" and "Lost" cards have no probability to speak of.** Won is 100% and Lost is 0%. Both are closed, so they're excluded from the open pipeline totals. I show their value in the column header but not as expected revenue.
-11. **Dates and time zones.** Close dates and follow-up dates are plain dates. "Overdue" means before today in the browser's local date. Activity times are stored in UTC and shown in local time.
+11. **Dates and time zones.** Close dates and follow-up dates are plain dates. "Overdue" means before today. Today is the server's local date (`GET /api/meta`), which the browser checks again each minute. On one computer this is the browser's date too. Activity times are stored in UTC and shown in local time.
 12. **Money is stored in whole cents** as integers, and shown as `US$12,500` (no decimals above `US$1,000`, two below). Charts use compact labels such as `US$12.5k`, and their tooltips show the full figure. The intent says money always shows its currency, so even table cells carry the `US$`.
 
 ## Requirements
@@ -49,8 +49,9 @@ Numbered so tests and the status file can refer to them. Detail not repeated her
 ### Deals
 
 - R30. Table columns: name, organization, main contact, stage, value, probability, expected value, close date. Search covers name, organization and contact. Late deals show the close date in bold with a "Late" badge (a Raspberry dot on a Raspberry tint, see Look and feel).
-- R31. Add and edit: name and organization (required), main contact (optional, limited to the organization's contacts if there are any), stage (default New), value, probability (filled from the stage, editable), close date.
-- R32. Changing the stage in the form or on the board sets the probability to the new stage's usual figure and writes a `stage_change` activity. Editing the probability alone leaves it as typed until the stage changes.
+- R31. Add and edit: name and organization (required), main contact (optional, limited to the organization's contacts if there are any; a deal's saved contact stays on offer if they later change organization), stage (default New), value, probability (filled from the stage, editable), close date.
+- R32. Changing the stage in the form or on the board sets the probability to the new stage's usual figure and writes a `stage_change` activity. Editing the probability alone leaves it as typed until the stage changes. A probability sent along with a new stage is kept.
+  Reopening a Won or Lost deal puts back the close date it had before it was closed.
 - R33. The detail page shows the fields, the organization and contact (linked), the timeline, and a button to log an activity.
 - R34. A deal is late if it's open (not Won or Lost) and its close date is before today.
 
@@ -77,7 +78,7 @@ Numbered so tests and the status file can refer to them. Detail not repeated her
 - R63. Pipeline visual: the funnel from Concern 3 as horizontal bars, one per stage from New to Won, in the stage colors, each showing its value and deal count. A bar's length is its value as a share of the New bar.
 - R64. Follow-ups: overdue first (marked in Raspberry), then upcoming within 14 days, each linked to its contact or deal, with a done checkbox.
 - R65. Recent activity: the latest 10 entries, including stage changes.
-- R66. A deal counts as won in the month of its close date. Figures match the data and update after any change, with no refresh.
+- R66. A deal counts as won in the month of its close date. Moving a deal to Won or Lost sets the close date to today, unless another date is entered with the change. Figures match the data and update after any change, with no refresh.
 
 ### Deleting
 
@@ -144,6 +145,7 @@ All ids are integers. Timestamps are UTC. Dates are `YYYY-MM-DD`.
 | `organizations` | id, name (not null), website, industry, notes, created_at, updated_at |
 | `contacts` | id, name (not null), email, phone, job_title, organization_id (null, foreign key), status (`lead`, `qualified`, `customer`), created_at, updated_at |
 | `deals` | id, name (not null), organization_id (not null), contact_id (null), stage, value_cents, probability (0 to 100), close_date, position, created_at, updated_at |
+| `reopen_dates` | deal_id (foreign key, deleted with the deal), close_date (null): the date a closed deal had before closing |
 | `activities` | id, type (`note`, `call`, `email`, `stage_change`), description, occurred_at, contact_id (null), deal_id (null), follow_up_date (null), done (boolean), created_at, updated_at |
 
 Rules:

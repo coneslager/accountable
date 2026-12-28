@@ -10,7 +10,7 @@ TODAY = "2026-06-15"
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("ACCOUNTABLE_TODAY", TODAY)
     app = create_app(tmp_path / "test.db", seed_if_new=False)
-    with TestClient(app) as c:
+    with TestClient(app, base_url="http://127.0.0.1") as c:
         c.engine = app.state.engine
         yield c
 

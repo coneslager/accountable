@@ -72,3 +72,10 @@ describe('impactLines (the Deleting table)', () => {
     expect(impactLines({ kind: 'deal', name: 'D', activities: 0 })).toEqual(['Nothing else is linked to it.'])
   })
 })
+
+describe('when the counts are unknown', () => {
+  it('cannot be confirmed', () => {
+    render(<ConfirmDialog title="Delete Acme?" lines={[]} blocked onConfirm={() => {}} onCancel={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled()
+  })
+})

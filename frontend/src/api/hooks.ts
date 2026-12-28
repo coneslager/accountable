@@ -19,7 +19,9 @@ const qs = (params: Record<string, number | string | undefined>) => {
   return entries.length ? '?' + entries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&') : ''
 }
 
-export const useMeta = () => useQuery({ queryKey: ['meta'], queryFn: () => api.get<Meta>('/meta'), staleTime: Infinity })
+// Holds "today", so it is checked again each minute and on return to the tab.
+export const useMeta = () =>
+  useQuery({ queryKey: ['meta'], queryFn: () => api.get<Meta>('/meta'), refetchInterval: 60_000, refetchOnWindowFocus: 'always' })
 export const useOrganizations = () => useQuery({ queryKey: ['organizations'], queryFn: () => api.get<Organization[]>('/organizations') })
 export const useOrganization = (id: number) =>
   useQuery({ queryKey: ['organization', id], queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`) })

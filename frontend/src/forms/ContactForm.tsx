@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { errorMessage } from '../api/client'
 import { useOrganizations, useSave } from '../api/hooks'
 import { Drawer } from '../components/Drawer'
+import { QueryBoundary } from '../components/states'
 import type { Contact } from '../lib/types'
 import { Field, FormShell } from './Field'
 import { contactSchema, type ContactValues } from './schemas'
@@ -53,7 +54,7 @@ export function ContactForm({
   })
   return (
     <FormShell onSubmit={submit} onCancel={onCancel} error={error} submitting={isSubmitting}>
-      <Field label="Name" error={errors.name?.message}>{(p) => <input className="field" {...p} {...register('name')} />}</Field>
+      <Field label="Name" error={errors.name?.message}>{(p) => <input autoFocus className="field" {...p} {...register('name')} />}</Field>
       <Field label="Email" error={errors.email?.message}>{(p) => <input type="email" className="field" {...p} {...register('email')} />}</Field>
       <Field label="Phone" error={errors.phone?.message}>{(p) => <input className="field" {...p} {...register('phone')} />}</Field>
       <Field label="Job title" error={errors.job_title?.message}>{(p) => <input className="field" {...p} {...register('job_title')} />}</Field>
@@ -84,8 +85,11 @@ export function ContactForm({
 
 export function ContactDrawer({ record, defaultOrganizationId, onClose, onSaved }: { record?: Contact | null; defaultOrganizationId?: number; onClose: () => void; onSaved?: (c: Contact) => void }) {
   const save = useSave<Body, Contact>('contacts', record?.id)
+  // The form needs the organizations before it opens, or the select can't show the contact's own.
+  const orgs = useOrganizations()
   return (
     <Drawer title={record ? 'Edit contact' : 'Add contact'} onClose={onClose}>
+      <QueryBoundary query={orgs} rows={5}>
       <ContactForm
         record={record}
         defaultOrganizationId={defaultOrganizationId}
@@ -96,6 +100,7 @@ export function ContactDrawer({ record, defaultOrganizationId, onClose, onSaved 
           onClose()
         }}
       />
+      </QueryBoundary>
     </Drawer>
   )
 }

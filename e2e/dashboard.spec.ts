@@ -30,7 +30,7 @@ test('every figure and chart value matches the API', async ({ page, request }) =
     await expect(row).toContainText(`${f.count} ${f.count === 1 ? 'deal' : 'deals'}`)
   }
   // The first bar is the full width, the others are shorter.
-  const widths = await page.getByTestId('funnel').locator('[data-testid^=funnel-] .rounded-lg.px-2\\.5').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width))
+  const widths = await page.getByTestId('funnel').getByTestId('funnel-bar').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width))
   expect(widths[0]).toBeGreaterThanOrEqual(Math.max(...widths))
   expect(widths[widths.length - 1]).toBeLessThan(widths[0])
 

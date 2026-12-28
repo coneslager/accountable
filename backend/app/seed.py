@@ -257,7 +257,7 @@ def seed(conn: Connection, today: date | None = None) -> None:
         add_activity(
             "stage_change",
             f"Moved from {STAGE_LABELS[previous]} to {STAGE_LABELS[stage]}",
-            _at(closes, 15),
+            min(_at(closes, 15), clock.now()),
             deal=deal_ids[name],
         )
 

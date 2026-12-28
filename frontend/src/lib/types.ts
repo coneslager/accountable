@@ -45,6 +45,8 @@ export interface Deal {
   close_date: string | null
   position: number
   is_late: boolean
+  /** The close date the deal would have if reopened: its own unless it has been Won or Lost. */
+  reopen_close_date?: string | null
 }
 
 export interface Activity {
