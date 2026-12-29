@@ -1,6 +1,6 @@
 # Status
 
-The MVP described in `docs/intent.md` and `docs/spec.md` is built, and the automated tests pass. Success criterion 8, a person using every screen in a real browser, is still to do (see "Still to do").
+The MVP is built and the automated tests pass. `docs/spec.md` describes the product as it stands, and the MVP's intent and plan are in `docs/changes/mvp/`. Success criterion 8 of that intent, a person using every screen in a real browser, is still to do (see "Still to do").
 
 ## How to run it
 
@@ -29,7 +29,7 @@ The sample data uses dates relative to today, so late deals and overdue follow-u
 - **Backend** (`backend/app`): FastAPI and SQLAlchemy Core over SQLite. Every endpoint in the spec's API table, the stage-change rule, positions, the delete rules with their impact counts, the dashboard figures, and the seed.
 - **Frontend** (`frontend/src`): React, Vite, Tailwind with the brand tokens, bundled fonts, TanStack Query and Table, React Hook Form with Zod, `@hello-pangea/dnd`, Recharts.
 - **Screens**: Dashboard, Organizations, Contacts (with status tabs), Deals, Pipeline, and a detail page for each record type. Activities are logged from the contact and deal pages, and edited and deleted there and on the organization page.
-- **Tests**: 61 pytest, 88 Vitest and 12 Playwright specs (37 tests). They cover the Proof section of `docs/plan.md` and the review fixes below.
+- **Tests**: 61 pytest, 88 Vitest and 12 Playwright specs (37 tests). They cover the Proof section of `docs/changes/mvp/plan.md` and the review fixes below.
 
 ## Decisions and differences from the plan
 
@@ -38,7 +38,7 @@ The sample data uses dates relative to today, so late deals and overdue follow-u
 - **Wide tables below 1280px.** The deals table needs more than 728px, so at 1024px it scrolls sideways inside its own panel, the same way the pipeline board does. The page itself never scrolls sideways. At 1280px and wider, no table scrolls.
 - **Row menus** are drawn on the page, not inside the table panel, so they are never clipped.
 - **Concerns 1 to 12** are built as the spec assumed them. The funnel counts value at each stage or later, Lost excluded (Concern 3). A contact's timeline includes activity on deals where they are the main contact (Concern 4). The delete prompt for an organization names its won deals and their value (Concern 5).
-- **`docs/intent.md` is unchanged.** The plan said to move the Activity record up under "Four kinds of record" only if you agree. The spec was fixed as planned: R30 and the mockup names.
+- **The MVP's intent is unchanged.** The plan said to move the Activity record up under "Four kinds of record" only if you agree. The spec was fixed as planned: R30 and the mockup names.
 - **Seed counts.** 12 organizations, 30 contacts (10 leads, 8 qualified, 12 customers, 3 with no organization), 35 deals (8 won, 4 lost, 23 open, 4 late, 2 with a hand-set probability), 60 activities (3 overdue and 5 upcoming follow-ups).
 - **The end-to-end tests** run the app on ports 8101 and 5274 with their own database in `e2e/.tmp`, and fix today at 2026-06-15 in both the server and the browser. Each test starts from freshly seeded data. Vite is started with `--bypass-lock` so the tests also run while `npm run dev` is open.
 
