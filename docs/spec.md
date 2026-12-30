@@ -293,6 +293,8 @@ Written by `seed.py`, using dates relative to today (Concern 9). Names and compa
 
 `npm run check:quick` is the same without the end-to-end tests. `npm run format` fixes formatting. gitleaks is installed separately; everything else comes with `npm install` and `uv sync`. `tsc` is TypeScript 7. ESLint uses TypeScript 6 alongside it, because typescript-eslint doesn't support 7 yet.
 
+On every push to any branch, GitHub Actions (`.github/workflows/ci.yml`) scans the git history with gitleaks first, then runs `npm run check`, using the runner's Google Chrome. A failed run keeps the Playwright report, if the tests got that far.
+
 Hooks run some of this automatically:
 
 - **Git pre-commit** (lefthook, `lefthook.yml`, installed by `npm install`): formats the staged files, then runs lint, types and gitleaks on the staged changes. No tests.
