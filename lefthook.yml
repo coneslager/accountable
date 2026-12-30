@@ -1,0 +1,27 @@
+# Git pre-commit hook: format the staged files, then lint, types and secrets. No tests, so it stays quick.
+# Jobs run one after another, and any failure stops the commit.
+pre-commit:
+  jobs:
+    - name: prettier
+      root: frontend/
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: ruff format
+      root: backend/
+      glob: '*.py'
+      run: uv run ruff format {staged_files}
+      stage_fixed: true
+    - name: eslint
+      run: npx eslint frontend
+    - name: ruff check
+      run: uv run ruff check backend
+    - name: tsc
+      root: frontend/
+      run: node ../node_modules/@typescript/native/bin/tsc --noEmit
+    - name: ty
+      run: uv run ty check backend
+    - name: gitleaks
+      # Default rules only, so a staged .env is not let through by .gitleaks.toml.
+      env:
+        GITLEAKS_CONFIG_TOML: "[extend]\nuseDefault = true"
+      run: gitleaks git --pre-commit --staged --redact --no-banner .

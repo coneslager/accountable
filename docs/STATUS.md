@@ -23,6 +23,8 @@ Then open http://127.0.0.1:5173. The first start creates `backend/data/accountab
 | `npm run format` | Fixes the formatting. |
 | `npm run seed` | Replaces everything in the database with the sample data. |
 
+`npm install` also installs a git pre-commit hook (lefthook) that formats the staged files and runs lint, types and gitleaks. Claude Code has two hooks of its own: `npm run check:quick` when it finishes a turn, and a block on editing `.env`.
+
 Run one suite with `npm test backend`, `npm test frontend` or `npm test end-to-end`.
 
 The sample data uses dates relative to today, so late deals and overdue follow-ups are there every time. `ACCOUNTABLE_DB` sets the database file and `ACCOUNTABLE_TODAY` (a `YYYY-MM-DD` date) fixes the date. The tests use both.
@@ -32,7 +34,7 @@ The sample data uses dates relative to today, so late deals and overdue follow-u
 - **Backend** (`backend/app`): FastAPI and SQLAlchemy Core over SQLite. Every endpoint in the spec's API table, the stage-change rule, positions, the delete rules with their impact counts, the dashboard figures, and the seed.
 - **Frontend** (`frontend/src`): React, Vite, Tailwind with the brand tokens, bundled fonts, TanStack Query and Table, React Hook Form with Zod, `@hello-pangea/dnd`, Recharts.
 - **Screens**: Dashboard, Organizations, Contacts (with status tabs), Deals, Pipeline, and a detail page for each record type. Activities are logged from the contact and deal pages, and edited and deleted there and on the organization page.
-- **Tests**: 61 pytest, 88 Vitest and 12 Playwright specs (37 tests). They cover the Proof section of `docs/changes/mvp/plan.md` and the review fixes below.
+- **Tests**: 61 pytest, 113 Vitest and 12 Playwright specs (37 tests). They cover the Proof section of `docs/changes/mvp/plan.md` and the review fixes below.
 
 ## Decisions and differences from the plan
 

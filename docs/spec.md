@@ -293,8 +293,16 @@ Written by `seed.py`, using dates relative to today (Concern 9). Names and compa
 
 `npm run check:quick` is the same without the end-to-end tests. `npm run format` fixes formatting. gitleaks is installed separately; everything else comes with `npm install` and `uv sync`. `tsc` is TypeScript 7. ESLint uses TypeScript 6 alongside it, because typescript-eslint doesn't support 7 yet.
 
+Hooks run some of this automatically:
+
+- **Git pre-commit** (lefthook, `lefthook.yml`, installed by `npm install`): formats the staged files, then runs lint, types and gitleaks on the staged changes. No tests.
+- **Claude Code, end of a turn** (`.claude/settings.json`, `.claude/hooks/`): runs `npm run check:quick` and sends a failure back to the agent once.
+- **Claude Code, before a tool runs**: blocks edits to `.env`, and any shell command that names it.
+
+The suites:
+
 - **pytest** (`backend/tests/`): stage and probability rules, moves, every delete rule and its counts, activity rules, dashboard figures against known data, the sample data.
-- **Vitest** (`frontend/tests/`): money and date formatting, the late rule, board totals after a move, table sort and search, forms and dialogs.
+- **Vitest** (`frontend/tests/`): money and date formatting, the late rule, board totals after a move, table sort and search, pages, forms and dialogs.
 - **Playwright** (`e2e/`, installed Chrome): each section and action end to end against a throwaway database with a fixed date. Each test fails on any console error.
 
 Passing tests isn't enough for a screen change: someone also checks the screens by eye in a real browser.
