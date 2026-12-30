@@ -1,0 +1,11 @@
+# Used for the scan of the working tree (scripts/check.mjs scans the git history with the default rules only).
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The local .env is git-ignored"
+paths = ['''^\.env$''']
+
+[[allowlists]]
+description = "Installed Python packages, not our code. node_modules is already skipped by the default rules."
+paths = ['''^\.venv/''']

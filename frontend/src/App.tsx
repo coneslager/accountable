@@ -25,7 +25,10 @@ export default function App() {
   if (meta.isError && !meta.data)
     return (
       <div className="mx-auto max-w-lg p-10">
-        <ErrorPanel message={meta.error instanceof Error ? meta.error.message : 'Try again.'} onRetry={() => meta.refetch()} />
+        <ErrorPanel
+          message={meta.error instanceof Error ? meta.error.message : 'Try again.'}
+          onRetry={() => meta.refetch()}
+        />
       </div>
     )
   if (!meta.data)

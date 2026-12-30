@@ -32,6 +32,8 @@ function Card({ deal, index }: { deal: Deal; index: number }) {
             ref={provided.innerRef}
             {...provided.draggableProps}
             {...provided.dragHandleProps}
+            role="button"
+            tabIndex={0}
             style={style}
             data-testid="deal-card"
             data-deal-id={deal.id}
@@ -49,7 +51,9 @@ function Card({ deal, index }: { deal: Deal; index: number }) {
               <span className="num">{deal.probability}%</span>
             </div>
             <div className="mt-2 flex items-center justify-between gap-1.5 text-[11px]">
-              <span className={`num ${deal.is_late ? 'font-semibold' : 'opacity-65'}`}>{deal.close_date ? formatDate(deal.close_date, today) : 'No close date'}</span>
+              <span className={`num ${deal.is_late ? 'font-semibold' : 'opacity-65'}`}>
+                {deal.close_date ? formatDate(deal.close_date, today) : 'No close date'}
+              </span>
               {deal.is_late && <LateBadge />}
             </div>
           </div>
@@ -91,18 +95,53 @@ export function Pipeline() {
       <PageHeader title="Pipeline" />
       <QueryBoundary query={q} rows={8}>
         <div className="flex items-end gap-10">
-          <div><small className="block text-xs opacity-65">Open value</small><b className="num text-[28px] font-semibold" data-testid="open-value"><Money cents={t.openValue} /></b></div>
-          <div><small className="block text-xs opacity-65">Expected revenue</small><b className="num text-[28px] font-semibold" data-testid="expected-revenue"><Money cents={t.expected} /></b></div>
-          <div><small className="block text-xs opacity-65">Open deals</small><b className="num text-[28px] font-semibold" data-testid="open-count">{t.openCount}</b></div>
-          <button type="button" className="btn btn-primary ml-auto rounded-[10px] py-2.5" onClick={() => setAdding('any')}><Plus size={17} /> Add deal</button>
+          <div>
+            <small className="block text-xs opacity-65">Open value</small>
+            <b className="num text-[28px] font-semibold" data-testid="open-value">
+              <Money cents={t.openValue} />
+            </b>
+          </div>
+          <div>
+            <small className="block text-xs opacity-65">Expected revenue</small>
+            <b className="num text-[28px] font-semibold" data-testid="expected-revenue">
+              <Money cents={t.expected} />
+            </b>
+          </div>
+          <div>
+            <small className="block text-xs opacity-65">Open deals</small>
+            <b className="num text-[28px] font-semibold" data-testid="open-count">
+              {t.openCount}
+            </b>
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary ml-auto rounded-[10px] py-2.5"
+            onClick={() => setAdding('any')}
+          >
+            <Plus size={17} /> Add deal
+          </button>
         </div>
-        {error && <p role="alert" className="mt-3 rounded-lg bg-raspberry/15 px-3 py-2">{error}</p>}
-        <div className="mt-3 mb-2 flex h-10 gap-[3px] overflow-hidden rounded-xl" aria-label="Value by stage" role="img">
-          {t.columns.filter((c) => c.value > 0).map((c) => (
-            <div key={c.stage} className="flex items-center overflow-hidden px-3 text-xs font-bold whitespace-nowrap" style={{ flex: c.value, background: STAGE_COLOR[c.stage], color: STAGE_TEXT[c.stage] }}>
-              {stageLabel(c.stage)}
-            </div>
-          ))}
+        {error && (
+          <p role="alert" className="mt-3 rounded-lg bg-raspberry/15 px-3 py-2">
+            {error}
+          </p>
+        )}
+        <div
+          className="mt-3 mb-2 flex h-10 gap-[3px] overflow-hidden rounded-xl"
+          aria-label="Value by stage"
+          role="img"
+        >
+          {t.columns
+            .filter((c) => c.value > 0)
+            .map((c) => (
+              <div
+                key={c.stage}
+                className="flex items-center overflow-hidden px-3 text-xs font-bold whitespace-nowrap"
+                style={{ flex: c.value, background: STAGE_COLOR[c.stage], color: STAGE_TEXT[c.stage] }}
+              >
+                {stageLabel(c.stage)}
+              </div>
+            ))}
         </div>
         <p className="mb-4 text-xs opacity-70">Value by stage, all deals</p>
         <div className="overflow-x-auto pb-2">
@@ -111,26 +150,47 @@ export function Pipeline() {
               {columns.map((col) => {
                 const ct = t.columns.find((c) => c.stage === col.stage)!
                 return (
-                  <section key={col.stage} className="rounded-2xl p-3" style={{ background: STAGE_TINT[col.stage] }} aria-label={`${col.label} column`} data-testid={`column-${col.stage}`}>
+                  <section
+                    key={col.stage}
+                    className="rounded-2xl p-3"
+                    style={{ background: STAGE_TINT[col.stage] }}
+                    aria-label={`${col.label} column`}
+                    data-testid={`column-${col.stage}`}
+                  >
                     <div className="px-1 pt-0.5 pb-3">
                       <div className="flex items-center justify-between text-sm font-bold">
                         <span>{col.label}</span>
-                        <em className="num font-semibold not-italic opacity-70" data-testid={`count-${col.stage}`}>{ct.count}</em>
+                        <em className="num font-semibold not-italic opacity-70" data-testid={`count-${col.stage}`}>
+                          {ct.count}
+                        </em>
                       </div>
                       <div className="num mt-1 text-[11.5px] leading-normal opacity-85">
-                        <div data-testid={`value-${col.stage}`}><Money cents={ct.value} /></div>
-                        {ct.expected !== null && <div data-testid={`expected-${col.stage}`}>Exp. <Money cents={ct.expected} /></div>}
+                        <div data-testid={`value-${col.stage}`}>
+                          <Money cents={ct.value} />
+                        </div>
+                        {ct.expected !== null && (
+                          <div data-testid={`expected-${col.stage}`}>
+                            Exp. <Money cents={ct.expected} />
+                          </div>
+                        )}
                       </div>
                     </div>
                     <Droppable droppableId={col.stage}>
                       {(provided) => (
                         <div ref={provided.innerRef} {...provided.droppableProps} className="min-h-12">
-                          {col.deals.map((d, i) => <Card key={d.id} deal={d} index={i} />)}
+                          {col.deals.map((d, i) => (
+                            <Card key={d.id} deal={d} index={i} />
+                          ))}
                           {provided.placeholder}
                         </div>
                       )}
                     </Droppable>
-                    <button type="button" className="flex w-full items-center gap-1.5 rounded-lg px-1 py-2 text-[12.5px] font-semibold opacity-80 hover:bg-white/50" onClick={() => setAdding(col.stage)} aria-label={`Add deal to ${col.label}`}>
+                    <button
+                      type="button"
+                      className="flex w-full items-center gap-1.5 rounded-lg px-1 py-2 text-[12.5px] font-semibold opacity-80 hover:bg-white/50"
+                      onClick={() => setAdding(col.stage)}
+                      aria-label={`Add deal to ${col.label}`}
+                    >
                       <Plus size={15} /> Add deal
                     </button>
                   </section>
@@ -140,7 +200,9 @@ export function Pipeline() {
           </DragDropContext>
         </div>
       </QueryBoundary>
-      {adding && <DealDrawer defaults={adding === 'any' ? undefined : { stage: adding }} onClose={() => setAdding(null)} />}
+      {adding && (
+        <DealDrawer defaults={adding === 'any' ? undefined : { stage: adding }} onClose={() => setAdding(null)} />
+      )}
     </>
   )
 }

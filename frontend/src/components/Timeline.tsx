@@ -37,8 +37,104 @@ function TargetLink({ a }: { a: Activity }) {
   )
 }
 
-export function Timeline({ activities, onEdit, onDelete, onToggleDone, showTarget, emptyText = 'Nothing logged yet.', onAdd, compact }: Props) {
+type EntryProps = Pick<Props, 'onEdit' | 'onDelete' | 'onToggleDone' | 'showTarget' | 'compact'> & { a: Activity }
+
+function FollowUpState({ a, today }: { a: Activity; today: string }) {
+  const due = a.follow_up_date!
+  if (a.done)
+    return (
+      <span className="inline-flex items-center gap-1 font-semibold text-sea-text">
+        <Check size={13} /> Done
+      </span>
+    )
+  if (isOverdue(due, today)) return <LateBadge label={`Overdue · ${formatDate(due, today)}`} />
+  return <span className="num">Follow-up · {formatDate(due, today)}</span>
+}
+
+function EntryActions({ a, onEdit, onDelete }: Pick<EntryProps, 'a' | 'onEdit' | 'onDelete'>) {
+  const edit = a.type === 'stage_change' ? undefined : onEdit
+  if (!edit && !onDelete) return null
+  return (
+    <div className="flex gap-0.5">
+      {edit && (
+        <button
+          type="button"
+          className="rounded-lg p-1.5 hover:bg-page"
+          aria-label={`Edit ${a.description}`}
+          onClick={() => edit(a)}
+        >
+          <Pencil size={14} />
+        </button>
+      )}
+      {onDelete && (
+        <button
+          type="button"
+          className="rounded-lg p-1.5 hover:bg-page"
+          aria-label={`Delete ${a.description}`}
+          onClick={() => onDelete(a)}
+        >
+          <Trash2 size={14} />
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** The line under the description: what the entry belongs to, and when it happened. */
+function EntryMeta({ a, showTarget, compact }: Pick<EntryProps, 'a' | 'showTarget' | 'compact'>) {
   const { today } = useAppMeta()
+  if (compact) return <div className="text-xs">{showTarget && <TargetLink a={a} />}</div>
+  return (
+    <div className="text-xs opacity-70">
+      {showTarget && (
+        <>
+          <TargetLink a={a} />
+          <span> · </span>
+        </>
+      )}
+      <span className="num">{formatWhen(a.occurred_at, today)}</span>
+    </div>
+  )
+}
+
+function Entry({ a, onEdit, onDelete, onToggleDone, showTarget, compact }: EntryProps) {
+  const { today } = useAppMeta()
+  const { icon: Icon, bg, label } = ICON[a.type]
+  return (
+    <li
+      className={`grid grid-cols-[30px_1fr_auto] gap-3 ${compact ? 'items-center py-[9px]' : 'items-start py-2.5'}`}
+      data-testid="timeline-entry"
+    >
+      <span
+        className="grid h-[30px] w-[30px] place-items-center rounded-[9px]"
+        style={{ background: bg }}
+        title={label}
+      >
+        <Icon size={15} strokeWidth={2} aria-label={label} />
+      </span>
+      <div className="min-w-0">
+        <div className={`font-semibold break-words ${compact ? 'text-[13px]' : ''}`}>{a.description}</div>
+        <EntryMeta a={a} showTarget={showTarget} compact={compact} />
+        {a.follow_up_date && onToggleDone && (
+          <div className="mt-1.5 flex items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              className="h-[18px] w-[18px] accent-sea"
+              checked={a.done}
+              onChange={(e) => onToggleDone(a, e.target.checked)}
+              aria-label={`Mark done: ${a.description}`}
+            />
+            <FollowUpState a={a} today={today} />
+          </div>
+        )}
+      </div>
+      {compact && <span className="num text-[11px] whitespace-nowrap">{formatWhenShort(a.occurred_at, today)}</span>}
+      <EntryActions a={a} onEdit={onEdit} onDelete={onDelete} />
+    </li>
+  )
+}
+
+export function Timeline({ activities, emptyText = 'Nothing logged yet.', onAdd, ...entry }: Props) {
   if (!activities.length)
     return (
       <div className="py-4">
@@ -52,62 +148,9 @@ export function Timeline({ activities, onEdit, onDelete, onToggleDone, showTarge
     )
   return (
     <ul className="divide-y-0" aria-label="Timeline">
-      {activities.map((a) => {
-        const { icon: Icon, bg, label } = ICON[a.type]
-        const canEdit = a.type !== 'stage_change' && onEdit
-        return (
-          <li key={a.id} className={`grid grid-cols-[30px_1fr_auto] gap-3 ${compact ? 'items-center py-[9px]' : 'items-start py-2.5'}`} data-testid="timeline-entry">
-            <span className="grid h-[30px] w-[30px] place-items-center rounded-[9px]" style={{ background: bg }} title={label}>
-              <Icon size={15} strokeWidth={2} aria-label={label} />
-            </span>
-            <div className="min-w-0">
-              <div className={`font-semibold break-words ${compact ? 'text-[13px]' : ''}`}>{a.description}</div>
-              <div className={compact ? 'text-xs' : 'text-xs opacity-70'}>
-                {showTarget && <TargetLink a={a} />}
-                {showTarget && !compact && <span> · </span>}
-                {!compact && <span className="num">{formatWhen(a.occurred_at, today)}</span>}
-              </div>
-              {a.follow_up_date && onToggleDone && (
-                <div className="mt-1.5 flex items-center gap-2 text-xs">
-                  {onToggleDone && (
-                    <input
-                      type="checkbox"
-                      className="h-[18px] w-[18px] accent-sea"
-                      checked={a.done}
-                      onChange={(e) => onToggleDone(a, e.target.checked)}
-                      aria-label={`Mark done: ${a.description}`}
-                    />
-                  )}
-                  {a.done ? (
-                    <span className="inline-flex items-center gap-1 font-semibold text-sea-text">
-                      <Check size={13} /> Done
-                    </span>
-                  ) : isOverdue(a.follow_up_date, today) ? (
-                    <LateBadge label={`Overdue · ${formatDate(a.follow_up_date, today)}`} />
-                  ) : (
-                    <span className="num">Follow-up · {formatDate(a.follow_up_date, today)}</span>
-                  )}
-                </div>
-              )}
-            </div>
-            {compact && <span className="num text-[11px] whitespace-nowrap">{formatWhenShort(a.occurred_at, today)}</span>}
-            {(canEdit || onDelete) && (
-              <div className="flex gap-0.5">
-                {canEdit && (
-                  <button type="button" className="rounded-lg p-1.5 hover:bg-page" aria-label={`Edit ${a.description}`} onClick={() => onEdit!(a)}>
-                    <Pencil size={14} />
-                  </button>
-                )}
-                {onDelete && (
-                  <button type="button" className="rounded-lg p-1.5 hover:bg-page" aria-label={`Delete ${a.description}`} onClick={() => onDelete(a)}>
-                    <Trash2 size={14} />
-                  </button>
-                )}
-              </div>
-            )}
-          </li>
-        )
-      })}
+      {activities.map((a) => (
+        <Entry key={a.id} a={a} {...entry} />
+      ))}
     </ul>
   )
 }

@@ -1,7 +1,15 @@
 import type { ReactNode } from 'react'
 import { Plus } from 'lucide-react'
 
-export function EmptyState({ message, actionLabel, onAction }: { message: string; actionLabel?: string; onAction?: () => void }) {
+export function EmptyState({
+  message,
+  actionLabel,
+  onAction,
+}: {
+  message: string
+  actionLabel?: string
+  onAction?: () => void
+}) {
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-14 text-center" data-testid="empty-state">
       <p className="text-[15px]">{message}</p>

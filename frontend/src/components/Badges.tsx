@@ -19,7 +19,10 @@ const STATUS_LABEL: Record<StatusKey, string> = { lead: 'Lead', qualified: 'Qual
 
 export function StatusBadge({ status }: { status: StatusKey }) {
   return (
-    <span className="inline-block rounded-full px-2.5 py-0.5 text-xs font-bold text-ink" style={{ background: STATUS_TINT[status] }}>
+    <span
+      className="inline-block rounded-full px-2.5 py-0.5 text-xs font-bold text-ink"
+      style={{ background: STATUS_TINT[status] }}
+    >
       {STATUS_LABEL[status]}
     </span>
   )

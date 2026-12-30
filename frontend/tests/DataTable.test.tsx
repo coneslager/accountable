@@ -2,7 +2,12 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { DataTable, type Column } from '../src/components/DataTable'
 
-interface Row { id: number; name: string; city: string; amount: number }
+interface Row {
+  id: number
+  name: string
+  city: string
+  amount: number
+}
 const rows: Row[] = [
   { id: 1, name: 'Bravo', city: 'Leeds', amount: 300 },
   { id: 2, name: 'alpha', city: 'York', amount: 100 },
@@ -31,7 +36,11 @@ function setup(data = rows, onAction = vi.fn()) {
   return onAction
 }
 
-const names = () => screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[0].textContent)
+const names = () =>
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((r) => within(r).getAllByRole('cell')[0].textContent)
 
 describe('DataTable', () => {
   it('search matches the columns it is given', async () => {

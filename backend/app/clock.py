@@ -1,6 +1,7 @@
 """One place that knows what "today" is, so tests can fix it."""
+
 import os
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 
 def today() -> date:
@@ -16,4 +17,4 @@ def now() -> datetime:
     if override:
         d = date.fromisoformat(override)
         return datetime(d.year, d.month, d.day, 12, 0, 0)
-    return datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
+    return datetime.now(UTC).replace(tzinfo=None, microsecond=0)

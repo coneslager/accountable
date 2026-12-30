@@ -2,7 +2,8 @@ import type { Deal, PipelineColumn, StageKey } from './types'
 
 export const OPEN_STAGES: StageKey[] = ['new', 'qualified', 'proposal', 'negotiation']
 
-export const expectedCents = (valueCents: number, probability: number) => Math.floor((valueCents * probability + 50) / 100)
+export const expectedCents = (valueCents: number, probability: number) =>
+  Math.floor((valueCents * probability + 50) / 100)
 
 export interface BoardTotals {
   columns: { stage: StageKey; count: number; value: number; expected: number | null }[]

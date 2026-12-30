@@ -1,9 +1,8 @@
 import pytest
-from sqlalchemy import insert, text
-from sqlalchemy.exc import IntegrityError
-
 from app.clock import now
 from app.db import activities, contacts, create_tables, make_engine, organizations
+from sqlalchemy import insert, text
+from sqlalchemy.exc import IntegrityError
 
 
 def test_foreign_keys_are_on(client):
@@ -12,19 +11,19 @@ def test_foreign_keys_are_on(client):
 
 
 def test_activity_needs_a_contact_or_a_deal(client):
-    with pytest.raises(IntegrityError):
-        with client.engine.begin() as conn:
-            conn.execute(
-                insert(activities).values(type="note", description="x", occurred_at=now(), created_at=now(), updated_at=now())
+    with pytest.raises(IntegrityError), client.engine.begin() as conn:
+        conn.execute(
+            insert(activities).values(
+                type="note", description="x", occurred_at=now(), created_at=now(), updated_at=now()
             )
+        )
 
 
 def test_foreign_key_is_enforced(client):
-    with pytest.raises(IntegrityError):
-        with client.engine.begin() as conn:
-            conn.execute(
-                insert(contacts).values(name="X", organization_id=999, status="lead", created_at=now(), updated_at=now())
-            )
+    with pytest.raises(IntegrityError), client.engine.begin() as conn:
+        conn.execute(
+            insert(contacts).values(name="X", organization_id=999, status="lead", created_at=now(), updated_at=now())
+        )
 
 
 def test_data_survives_reopening(tmp_path):

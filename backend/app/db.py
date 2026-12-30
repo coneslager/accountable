@@ -1,4 +1,5 @@
 """Engine, table definitions and first-start setup (SQLAlchemy Core)."""
+
 import os
 from pathlib import Path
 

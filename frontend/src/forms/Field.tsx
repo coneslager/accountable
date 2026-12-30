@@ -1,7 +1,15 @@
 import type { ReactNode } from 'react'
-import { useId } from 'react'
+import { useEffect, useId, useRef } from 'react'
 
-export function Field({ label, error, children }: { label: string; error?: string; children: (props: { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }) => ReactNode }) {
+export function Field({
+  label,
+  error,
+  children,
+}: {
+  label: string
+  error?: string
+  children: (props: { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }) => ReactNode
+}) {
   const id = useId()
   const errId = `${id}-err`
   return (
@@ -34,8 +42,14 @@ export function FormShell({
   submitLabel?: string
   children: ReactNode
 }) {
+  const form = useRef<HTMLFormElement>(null)
+  // Start in the first field, once: a form may appear after its data has loaded.
+  useEffect(() => {
+    form.current?.querySelector<HTMLElement>('input, select, textarea')?.focus()
+  }, [])
   return (
     <form
+      ref={form}
       noValidate
       onSubmit={(e) => {
         e.preventDefault()

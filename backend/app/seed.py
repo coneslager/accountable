@@ -2,6 +2,7 @@
 
 Run `python -m app.seed --reset` (or `npm run seed`) to replace everything with the sample data.
 """
+
 import sys
 from datetime import date, datetime, timedelta
 
@@ -180,18 +181,19 @@ def seed(conn: Connection, today: date | None = None) -> None:
     org_ids = {}
     for name, industry, site, notes in ORGANIZATIONS:
         res = conn.execute(
-            insert(organizations).values(
-                name=name, industry=industry, website=site, notes=notes, created_at=now, updated_at=now
-            )
+            insert(organizations)
+            .values(name=name, industry=industry, website=site, notes=notes, created_at=now, updated_at=now)
+            .returning(organizations.c.id)
         )
-        org_ids[name] = res.inserted_primary_key[0]
+        org_ids[name] = res.scalar_one()
 
     contact_ids, contact_org = {}, {}
     for name, org, title, status in CONTACTS:
         slug = name.lower().replace(" ", ".")
         domain = next((o[2] for o in ORGANIZATIONS if o[0] == org), "mail.example")
         res = conn.execute(
-            insert(contacts).values(
+            insert(contacts)
+            .values(
                 name=name,
                 email=f"{slug}@{domain}",
                 phone=f"555-01{len(contact_ids) + 10:02d}",
@@ -201,8 +203,9 @@ def seed(conn: Connection, today: date | None = None) -> None:
                 created_at=now,
                 updated_at=now,
             )
+            .returning(contacts.c.id)
         )
-        contact_ids[name] = res.inserted_primary_key[0]
+        contact_ids[name] = res.scalar_one()
         contact_org[name] = org
 
     positions: dict[str, int] = {}
@@ -214,7 +217,8 @@ def seed(conn: Connection, today: date | None = None) -> None:
         else:
             contact_id, org = None, who
         res = conn.execute(
-            insert(deals).values(
+            insert(deals)
+            .values(
                 name=name,
                 organization_id=org_ids[org],
                 contact_id=contact_id,
@@ -226,9 +230,10 @@ def seed(conn: Connection, today: date | None = None) -> None:
                 created_at=now,
                 updated_at=now,
             )
+            .returning(deals.c.id)
         )
         positions[stage] = positions.get(stage, 0) + 1
-        deal_ids[name] = res.inserted_primary_key[0]
+        deal_ids[name] = res.scalar_one()
 
     def add_activity(kind, text, when: datetime, contact=None, deal=None, follow_up=None, done=False):
         conn.execute(

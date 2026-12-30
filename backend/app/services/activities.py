@@ -1,4 +1,5 @@
 """Activity queries shared by the activities routes and the dashboard."""
+
 from datetime import date, timedelta
 
 from sqlalchemy import func, or_, select
@@ -6,22 +7,20 @@ from sqlalchemy.engine import Connection
 
 from ..db import activities, contacts, deals, organizations
 
+
 def base_query():
     """Activities with the names of what they are linked to (organization comes from the deal, else the contact)."""
-    return (
-        select(
-            activities,
-            contacts.c.name.label("contact_name"),
-            deals.c.name.label("deal_name"),
-            organizations.c.name.label("organization_name"),
-        )
-        .select_from(
-            activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id)
-            .outerjoin(deals, activities.c.deal_id == deals.c.id)
-            .outerjoin(
-                organizations,
-                organizations.c.id == func.coalesce(deals.c.organization_id, contacts.c.organization_id),
-            )
+    return select(
+        activities,
+        contacts.c.name.label("contact_name"),
+        deals.c.name.label("deal_name"),
+        organizations.c.name.label("organization_name"),
+    ).select_from(
+        activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id)
+        .outerjoin(deals, activities.c.deal_id == deals.c.id)
+        .outerjoin(
+            organizations,
+            organizations.c.id == func.coalesce(deals.c.organization_id, contacts.c.organization_id),
         )
     )
 
@@ -80,4 +79,3 @@ def follow_ups(conn: Connection, today: date, horizon_days: int = 14) -> list[di
         d["overdue"] = d["follow_up_date"] < today
         out.append(d)
     return out
-

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Request
 from sqlalchemy import func, insert, select, update
 
 from .. import clock
-from ..db import contacts, deals, organizations
+from ..db import contacts, organizations
 from ..schemas import OrganizationIn, OrganizationPatch
 from ..services import deals as deals_service
 from ..services import deletes
@@ -53,7 +53,9 @@ def read_organization(org_id: int, request: Request):
         org = _get(conn, org_id)
         org["contacts"] = [
             dict(r._mapping)
-            for r in conn.execute(select(contacts).where(contacts.c.organization_id == org_id).order_by(contacts.c.name))
+            for r in conn.execute(
+                select(contacts).where(contacts.c.organization_id == org_id).order_by(contacts.c.name)
+            )
         ]
         org["deals"] = [d for d in deals_service.list_deals(conn) if d["organization_id"] == org_id]
         return jsonable(org)

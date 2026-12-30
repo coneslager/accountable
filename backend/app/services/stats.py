@@ -1,4 +1,5 @@
 """Every dashboard figure and series (R60 to R66)."""
+
 from datetime import date
 
 from sqlalchemy.engine import Connection
@@ -28,7 +29,7 @@ def dashboard(conn: Connection) -> dict:
     today = clock.today()
     all_deals = deals_service.list_deals(conn)
     months = last_months(today)
-    series = {k: {"month": k, "revenue_cents": 0, "won": 0, "lost": 0} for k in months}
+    series: dict[str, dict] = {k: {"month": k, "revenue_cents": 0, "won": 0, "lost": 0} for k in months}
     for d in all_deals:
         if d["close_date"] is None or d["stage"] not in ("won", "lost"):
             continue
@@ -46,7 +47,7 @@ def dashboard(conn: Connection) -> dict:
 
     # Concern 3: value at each stage or any later one. Lost deals are left out.
     order = [s["key"] for s in STAGES if s["key"] != "lost"]
-    funnel = []
+    funnel: list[dict] = []
     for i, key in enumerate(order):
         reached = [d for d in all_deals if d["stage"] in order[i:]]
         funnel.append(

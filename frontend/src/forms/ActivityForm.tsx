@@ -12,6 +12,40 @@ import { activitySchema, type ActivityValues } from './schemas'
 
 type Body = Record<string, string | number | boolean | null>
 
+function activityDefaults(record?: Activity | null, contactId?: number, dealId?: number): ActivityValues {
+  if (!record)
+    return {
+      contact_id: String(contactId ?? ''),
+      deal_id: String(dealId ?? ''),
+      type: 'note',
+      description: '',
+      occurred_at: nowLocalInput(),
+      follow_up_date: '',
+      done: false,
+    }
+  return {
+    contact_id: String(record.contact_id ?? ''),
+    deal_id: String(record.deal_id ?? ''),
+    type: record.type as ActivityValues['type'],
+    description: record.description,
+    occurred_at: toLocalInput(record.occurred_at),
+    follow_up_date: record.follow_up_date ?? '',
+    done: record.done,
+  }
+}
+
+function activityBody(v: ActivityValues): Body {
+  return {
+    type: v.type,
+    description: v.description,
+    occurred_at: localInputToIso(v.occurred_at),
+    follow_up_date: v.follow_up_date || null,
+    done: v.follow_up_date ? v.done : false,
+    contact_id: v.contact_id ? Number(v.contact_id) : null,
+    deal_id: v.deal_id ? Number(v.deal_id) : null,
+  }
+}
+
 export function ActivityForm({
   record,
   contactId,
@@ -33,29 +67,13 @@ export function ActivityForm({
   const { register, handleSubmit, formState } = useForm<ActivityValues>({
     resolver: zodResolver(activitySchema),
     mode: 'onBlur',
-    defaultValues: {
-      contact_id: String((record ? record.contact_id : contactId) ?? ''),
-      deal_id: String((record ? record.deal_id : dealId) ?? ''),
-      type: (record?.type as 'note' | 'call' | 'email') ?? 'note',
-      description: record?.description ?? '',
-      occurred_at: record ? toLocalInput(record.occurred_at) : nowLocalInput(),
-      follow_up_date: record?.follow_up_date ?? '',
-      done: record?.done ?? false,
-    },
+    defaultValues: activityDefaults(record, contactId, dealId),
   })
   const { errors, isSubmitting } = formState
   const submit = handleSubmit(async (v) => {
     setError(null)
     try {
-      await onSubmit({
-        type: v.type,
-        description: v.description,
-        occurred_at: localInputToIso(v.occurred_at),
-        follow_up_date: v.follow_up_date || null,
-        done: v.follow_up_date ? v.done : false,
-        contact_id: v.contact_id ? Number(v.contact_id) : null,
-        deal_id: v.deal_id ? Number(v.deal_id) : null,
-      })
+      await onSubmit(activityBody(v))
     } catch (e) {
       setError(errorMessage(e))
     }
@@ -64,14 +82,16 @@ export function ActivityForm({
     <FormShell onSubmit={submit} onCancel={onCancel} error={error} submitting={isSubmitting}>
       <Field label="Type" error={errors.type?.message}>
         {(p) => (
-          <select autoFocus className="field" {...p} {...register('type')}>
+          <select className="field" {...p} {...register('type')}>
             <option value="note">Note</option>
             <option value="call">Call</option>
             <option value="email">Email</option>
           </select>
         )}
       </Field>
-      <Field label="Description" error={errors.description?.message}>{(p) => <textarea rows={4} className="field" {...p} {...register('description')} />}</Field>
+      <Field label="Description" error={errors.description?.message}>
+        {(p) => <textarea rows={4} className="field" {...p} {...register('description')} />}
+      </Field>
       <Field label="Contact" error={errors.contact_id?.message}>
         {(p) => (
           <select className="field" {...p} {...register('contact_id')}>
@@ -96,8 +116,12 @@ export function ActivityForm({
           </select>
         )}
       </Field>
-      <Field label="Date and time" error={errors.occurred_at?.message}>{(p) => <input type="datetime-local" className="field" {...p} {...register('occurred_at')} />}</Field>
-      <Field label="Follow-up date" error={errors.follow_up_date?.message}>{(p) => <input type="date" className="field" {...p} {...register('follow_up_date')} />}</Field>
+      <Field label="Date and time" error={errors.occurred_at?.message}>
+        {(p) => <input type="datetime-local" className="field" {...p} {...register('occurred_at')} />}
+      </Field>
+      <Field label="Follow-up date" error={errors.follow_up_date?.message}>
+        {(p) => <input type="date" className="field" {...p} {...register('follow_up_date')} />}
+      </Field>
       {record && (
         <label className="mb-4 flex items-center gap-2">
           <input type="checkbox" className="h-[18px] w-[18px] accent-sea" {...register('done')} />

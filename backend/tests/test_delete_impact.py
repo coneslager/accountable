@@ -1,7 +1,6 @@
 import pytest
-from fastapi.testclient import TestClient
-
 from conftest import make_deal, post
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture
@@ -16,7 +15,7 @@ def world(client):
         post(client, "/activities", type="note", description="on deal", deal_id=deal["id"])
     post(client, "/activities", type="note", description="own 1", contact_id=c1["id"])
     post(client, "/activities", type="call", description="own 2", contact_id=c1["id"])
-    return dict(org=org, c1=c1, c2=c2, won=won, d2=d2, d3=d3)
+    return {"org": org, "c1": c1, "c2": c2, "won": won, "d2": d2, "d3": d3}
 
 
 def impact(client, kind, record_id):

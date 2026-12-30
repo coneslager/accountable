@@ -1,4 +1,5 @@
 """Deal rules: stage probabilities, the stage-change rule (R32), positions and the late rule (R34)."""
+
 from datetime import date
 
 from sqlalchemy import delete, func, insert, select, update
@@ -153,7 +154,8 @@ def create_deal(conn: Connection, data: dict) -> dict:
         close_date = clock.today()
     position = len(column_ids(conn, stage))
     result = conn.execute(
-        insert(deals).values(
+        insert(deals)
+        .values(
             name=data["name"],
             organization_id=data["organization_id"],
             contact_id=data.get("contact_id"),
@@ -165,8 +167,9 @@ def create_deal(conn: Connection, data: dict) -> dict:
             created_at=now,
             updated_at=now,
         )
+        .returning(deals.c.id)
     )
-    return require_deal(conn, result.inserted_primary_key[0])
+    return require_deal(conn, result.scalar_one())
 
 
 def update_deal(conn: Connection, deal_id: int, patch: dict) -> dict:
@@ -177,7 +180,9 @@ def update_deal(conn: Connection, deal_id: int, patch: dict) -> dict:
     new_pairing = (organization_id, contact_id) != (current["organization_id"], current["contact_id"])
     _check_links(conn, organization_id, contact_id, match=new_pairing)
 
-    values = {k: v for k, v in patch.items() if k in ("name", "organization_id", "contact_id", "value_cents", "close_date")}
+    values = {
+        k: v for k, v in patch.items() if k in ("name", "organization_id", "contact_id", "value_cents", "close_date")
+    }
     old_stage = current["stage"]
     new_stage = patch.get("stage", old_stage)
     stage_changed = new_stage != old_stage
@@ -229,16 +234,11 @@ def move_deal(conn: Connection, deal_id: int, stage: str, index: int) -> list[di
 def pipeline(conn: Connection) -> dict:
     all_deals = list_deals(conn)
     columns = []
-    open_value = open_expected = open_count = 0
     for s in STAGES:
         cards = [d for d in all_deals if d["stage"] == s["key"]]
         value = sum(d["value_cents"] for d in cards)
         is_open = s["key"] in OPEN_STAGES
         expected = sum(d["expected_cents"] for d in cards) if is_open else None
-        if is_open:
-            open_value += value
-            open_expected += expected
-            open_count += len(cards)
         columns.append(
             {
                 "stage": s["key"],
@@ -249,13 +249,14 @@ def pipeline(conn: Connection) -> dict:
                 "deals": cards,
             }
         )
+    open_cards = [d for d in all_deals if d["stage"] in OPEN_STAGES]
     return {
         "columns": columns,
         "totals": {
-            "open_value_cents": open_value,
-            "expected_cents": open_expected,
-            "open_count": open_count,
-            "all_value_cents": sum(c["value_cents"] for c in columns),
+            "open_value_cents": sum(d["value_cents"] for d in open_cards),
+            "expected_cents": sum(d["expected_cents"] for d in open_cards),
+            "open_count": len(open_cards),
+            "all_value_cents": sum(d["value_cents"] for d in all_deals),
         },
     }
 

@@ -1,4 +1,5 @@
 """Delete rules and the counts shown in the confirmation (R5). Callers run these inside one transaction."""
+
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.engine import Connection
 

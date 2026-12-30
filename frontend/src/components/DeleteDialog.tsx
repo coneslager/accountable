@@ -12,7 +12,15 @@ export interface DeleteTarget {
 }
 
 /** Asks first, with the counts from the server, then deletes. */
-export function DeleteDialog({ target, onClose, onDeleted }: { target: DeleteTarget; onClose: () => void; onDeleted?: () => void }) {
+export function DeleteDialog({
+  target,
+  onClose,
+  onDeleted,
+}: {
+  target: DeleteTarget
+  onClose: () => void
+  onDeleted?: () => void
+}) {
   const impact = useDeleteImpact(target.kind, target.id)
   const del = useDelete(target.kind)
   const [error, setError] = useState<string | null>(null)
@@ -34,7 +42,9 @@ export function DeleteDialog({ target, onClose, onDeleted }: { target: DeleteTar
     : impact.data
       ? impactLines(impact.data)
       : impact.isError
-        ? [`Couldn't check what is linked, so nothing can be deleted yet. Close this and try again. ${errorMessage(impact.error)}`]
+        ? [
+            `Couldn't check what is linked, so nothing can be deleted yet. Close this and try again. ${errorMessage(impact.error)}`,
+          ]
         : []
 
   return (

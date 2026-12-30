@@ -1,5 +1,4 @@
 import pytest
-
 from app.db import ROOT, database_path
 from app.seed import seed
 from conftest import TODAY, make_deal, post

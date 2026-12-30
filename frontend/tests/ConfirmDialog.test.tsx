@@ -7,7 +7,15 @@ describe('ConfirmDialog', () => {
   const props = () => ({ onConfirm: vi.fn(), onCancel: vi.fn() })
 
   it('names the record and shows each count', () => {
-    const lines = impactLines({ kind: 'organization', name: 'Acme', deals: 3, activities: 12, contacts_unlinked: 4, won_deals: 0, won_value_cents: 0 })
+    const lines = impactLines({
+      kind: 'organization',
+      name: 'Acme',
+      deals: 3,
+      activities: 12,
+      contacts_unlinked: 4,
+      won_deals: 0,
+      won_value_cents: 0,
+    })
     render(<ConfirmDialog title="Delete Acme?" lines={lines} {...props()} />)
     expect(screen.getByRole('alertdialog', { name: 'Delete Acme?' })).toBeInTheDocument()
     expect(screen.getByText('This also deletes 3 deals and 12 activities.')).toBeInTheDocument()
@@ -46,7 +54,15 @@ describe('ConfirmDialog', () => {
 
 describe('impactLines (the Deleting table)', () => {
   it('organization: counts, kept contacts and the won note (Concern 5)', () => {
-    const lines = impactLines({ kind: 'organization', name: 'A', deals: 3, activities: 12, contacts_unlinked: 4, won_deals: 1, won_value_cents: 1200000 })
+    const lines = impactLines({
+      kind: 'organization',
+      name: 'A',
+      deals: 3,
+      activities: 12,
+      contacts_unlinked: 4,
+      won_deals: 1,
+      won_value_cents: 1200000,
+    })
     expect(lines).toEqual([
       'This also deletes 3 deals and 12 activities.',
       '4 contacts stay, with no organization.',
@@ -54,10 +70,9 @@ describe('impactLines (the Deleting table)', () => {
     ])
   })
   it('uses singular forms', () => {
-    expect(impactLines({ kind: 'organization', name: 'A', deals: 1, activities: 1, contacts_unlinked: 1, won_deals: 0 })).toEqual([
-      'This also deletes 1 deal and 1 activity.',
-      '1 contact stays, with no organization.',
-    ])
+    expect(
+      impactLines({ kind: 'organization', name: 'A', deals: 1, activities: 1, contacts_unlinked: 1, won_deals: 0 }),
+    ).toEqual(['This also deletes 1 deal and 1 activity.', '1 contact stays, with no organization.'])
   })
   it('contact: its activities, and deals that lose their main contact', () => {
     expect(impactLines({ kind: 'contact', name: 'P', activities: 2, deals_unlinked: 3 })).toEqual([

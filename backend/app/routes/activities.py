@@ -1,5 +1,3 @@
-from typing import Optional
-
 from fastapi import APIRouter, Request
 from sqlalchemy import delete, insert, select, update
 
@@ -23,7 +21,10 @@ def _require(conn, activity_id: int) -> dict:
 def _check_links(conn, contact_id, deal_id):
     if contact_id is None and deal_id is None:
         raise RuleError("Link the activity to a contact or a deal.")
-    if contact_id is not None and conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is None:
+    if (
+        contact_id is not None
+        and conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is None
+    ):
         raise RuleError("Choose a contact that exists.")
     if deal_id is not None and conn.execute(select(deals.c.id).where(deals.c.id == deal_id)).first() is None:
         raise RuleError("Choose a deal that exists.")
@@ -32,9 +33,9 @@ def _check_links(conn, contact_id, deal_id):
 @router.get("/activities")
 def list_activities(
     request: Request,
-    contact_id: Optional[int] = None,
-    deal_id: Optional[int] = None,
-    organization_id: Optional[int] = None,
+    contact_id: int | None = None,
+    deal_id: int | None = None,
+    organization_id: int | None = None,
 ):
     with tx(request) as conn:
         return jsonable(svc.list_activities(conn, contact_id, deal_id, organization_id))

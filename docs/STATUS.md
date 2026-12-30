@@ -4,7 +4,7 @@ The MVP is built and the automated tests pass. `docs/spec.md` describes the prod
 
 ## How to run it
 
-You need Node.js 24 or later and [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 or later when needed).
+You need Node.js 24 or later and [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 or later when needed). To run the checks you also need [gitleaks](https://github.com/gitleaks/gitleaks) on your PATH (`winget install Gitleaks.Gitleaks` or `brew install gitleaks`).
 
 ```
 npm install      # once
@@ -18,6 +18,9 @@ Then open http://127.0.0.1:5173. The first start creates `backend/data/accountab
 | --- | --- |
 | `npm run dev` | Starts the API (port 8000) and the web app (port 5173). A busy port gives a message that names it. Set `ACCOUNTABLE_API_PORT` or `ACCOUNTABLE_WEB_PORT` to use others. |
 | `npm test` | Runs the backend, frontend and end-to-end suites in turn, and fails if any test fails. Needs Google Chrome installed. Nothing else needs to be running. |
+| `npm run check` | Formatting, lint, types, secrets and all tests with coverage. Fails if any of them fails. |
+| `npm run check:quick` | The same without the end-to-end tests. |
+| `npm run format` | Fixes the formatting. |
 | `npm run seed` | Replaces everything in the database with the sample data. |
 
 Run one suite with `npm test backend`, `npm test frontend` or `npm test end-to-end`.

@@ -18,12 +18,48 @@ export function Organizations() {
 
   const columns = useMemo<Column<Organization>[]>(
     () => [
-      { id: 'name', header: 'Name', sortValue: (o) => o.name, cell: (o) => <Link to={`/organizations/${o.id}`} className="font-semibold hover:underline" onClick={(e) => e.stopPropagation()}>{o.name}</Link> },
+      {
+        id: 'name',
+        header: 'Name',
+        sortValue: (o) => o.name,
+        cell: (o) => (
+          <Link
+            to={`/organizations/${o.id}`}
+            className="font-semibold hover:underline"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {o.name}
+          </Link>
+        ),
+      },
       { id: 'industry', header: 'Industry', sortValue: (o) => o.industry ?? '', cell: (o) => o.industry ?? '' },
-      { id: 'website', header: 'Website', sortValue: (o) => o.website ?? '', cell: (o) => <span className="num text-xs break-all">{o.website ?? ''}</span> },
-      { id: 'contacts', header: 'Contacts', align: 'right', sortValue: (o) => o.contact_count ?? 0, cell: (o) => <span className="num">{o.contact_count ?? 0}</span> },
-      { id: 'deals', header: 'Open deals', align: 'right', sortValue: (o) => o.open_deal_count ?? 0, cell: (o) => <span className="num">{o.open_deal_count ?? 0}</span> },
-      { id: 'value', header: 'Open value', align: 'right', sortValue: (o) => o.open_value_cents ?? 0, cell: (o) => <Money cents={o.open_value_cents ?? 0} /> },
+      {
+        id: 'website',
+        header: 'Website',
+        sortValue: (o) => o.website ?? '',
+        cell: (o) => <span className="num text-xs break-all">{o.website ?? ''}</span>,
+      },
+      {
+        id: 'contacts',
+        header: 'Contacts',
+        align: 'right',
+        sortValue: (o) => o.contact_count ?? 0,
+        cell: (o) => <span className="num">{o.contact_count ?? 0}</span>,
+      },
+      {
+        id: 'deals',
+        header: 'Open deals',
+        align: 'right',
+        sortValue: (o) => o.open_deal_count ?? 0,
+        cell: (o) => <span className="num">{o.open_deal_count ?? 0}</span>,
+      },
+      {
+        id: 'value',
+        header: 'Open value',
+        align: 'right',
+        sortValue: (o) => o.open_value_cents ?? 0,
+        cell: (o) => <Money cents={o.open_value_cents ?? 0} />,
+      },
     ],
     [],
   )
@@ -39,7 +75,11 @@ export function Organizations() {
           rowLabel={(o) => o.name}
           searchText={(o) => `${o.name} ${o.industry ?? ''} ${o.website ?? ''}`}
           searchPlaceholder="Search organizations"
-          empty={{ message: 'No organizations yet. Add one to get started.', actionLabel: 'Add organization', onAction: () => setEditing('new') }}
+          empty={{
+            message: 'No organizations yet. Add one to get started.',
+            actionLabel: 'Add organization',
+            onAction: () => setEditing('new'),
+          }}
           onRowClick={(o) => nav(`/organizations/${o.id}`)}
           onEdit={setEditing}
           onDelete={(o) => setDeleting({ kind: 'organizations', id: o.id, name: o.name })}

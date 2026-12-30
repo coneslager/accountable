@@ -5,8 +5,18 @@ import type { Activity } from '../src/lib/types'
 import { renderWithApp } from './test-utils'
 
 const act = (id: number, over: Partial<Activity>): Activity => ({
-  id, type: 'note', description: `Entry ${id}`, occurred_at: new Date(2026, 11, 20, 10, 0).toISOString(),
-  contact_id: 1, deal_id: null, contact_name: 'Pat', deal_name: null, organization_name: null, follow_up_date: null, done: false, ...over,
+  id,
+  type: 'note',
+  description: `Entry ${id}`,
+  occurred_at: new Date(2026, 11, 20, 10, 0).toISOString(),
+  contact_id: 1,
+  deal_id: null,
+  contact_name: 'Pat',
+  deal_name: null,
+  organization_name: null,
+  follow_up_date: null,
+  done: false,
+  ...over,
 })
 
 describe('Timeline', () => {
@@ -27,12 +37,15 @@ describe('Timeline', () => {
     expect(screen.getByText('Overdue · 19 Dec')).toBeInTheDocument()
   })
   it('shows Done for a finished follow-up', () => {
-    renderWithApp(<Timeline activities={[act(1, { follow_up_date: '2026-12-19', done: true })]} onToggleDone={() => {}} />)
+    renderWithApp(
+      <Timeline activities={[act(1, { follow_up_date: '2026-12-19', done: true })]} onToggleDone={() => {}} />,
+    )
     expect(screen.getByText('Done')).toBeInTheDocument()
     expect(screen.getByRole('checkbox')).toBeChecked()
   })
   it('lets a note be edited and deleted', async () => {
-    const onEdit = vi.fn(), onDelete = vi.fn()
+    const onEdit = vi.fn(),
+      onDelete = vi.fn()
     renderWithApp(<Timeline activities={[act(1, {})]} onEdit={onEdit} onDelete={onDelete} />)
     await userEvent.click(screen.getByRole('button', { name: 'Edit Entry 1' }))
     await userEvent.click(screen.getByRole('button', { name: 'Delete Entry 1' }))
@@ -40,7 +53,13 @@ describe('Timeline', () => {
     expect(onDelete).toHaveBeenCalledOnce()
   })
   it('has no edit on a stage-change entry, but it can be deleted', () => {
-    renderWithApp(<Timeline activities={[act(1, { type: 'stage_change', description: 'Moved from New to Qualified' })]} onEdit={() => {}} onDelete={() => {}} />)
+    renderWithApp(
+      <Timeline
+        activities={[act(1, { type: 'stage_change', description: 'Moved from New to Qualified' })]}
+        onEdit={() => {}}
+        onDelete={() => {}}
+      />,
+    )
     expect(screen.queryByRole('button', { name: /Edit/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Delete/ })).toBeInTheDocument()
   })

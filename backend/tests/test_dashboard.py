@@ -54,7 +54,9 @@ def test_funnel(client):
 
 def test_follow_ups(client):
     c = post(client, "/contacts", name="Pat")
-    mk = lambda text, due, **kw: post(client, "/activities", type="call", description=text, contact_id=c["id"], follow_up_date=due, **kw)
+    mk = lambda text, due, **kw: post(
+        client, "/activities", type="call", description=text, contact_id=c["id"], follow_up_date=due, **kw
+    )
     mk("overdue", "2026-06-10")
     mk("today", "2026-06-15")
     mk("edge", "2026-06-29")
@@ -62,7 +64,11 @@ def test_follow_ups(client):
     mk("done", "2026-06-11", done=True)
     post(client, "/activities", type="note", description="no follow-up", contact_id=c["id"])
     d = client.get("/api/dashboard").json()
-    assert [(f["description"], f["overdue"]) for f in d["follow_ups"]] == [("overdue", True), ("today", False), ("edge", False)]
+    assert [(f["description"], f["overdue"]) for f in d["follow_ups"]] == [
+        ("overdue", True),
+        ("today", False),
+        ("edge", False),
+    ]
     assert d["overdue_count"] == 1
     assert d["follow_ups"][0]["contact_name"] == "Pat"
     # marking one done takes it off the list
@@ -73,7 +79,14 @@ def test_follow_ups(client):
 def test_recent_activity_is_latest_ten_and_includes_stage_changes(client, org):
     deal = make_deal(client, org["id"])
     for i in range(11):
-        post(client, "/activities", type="note", description=f"n{i}", deal_id=deal["id"], occurred_at=f"2026-06-{i + 1:02d}T08:00:00Z")
+        post(
+            client,
+            "/activities",
+            type="note",
+            description=f"n{i}",
+            deal_id=deal["id"],
+            occurred_at=f"2026-06-{i + 1:02d}T08:00:00Z",
+        )
     client.patch(f"/api/deals/{deal['id']}", json={"stage": "qualified"})  # logged at "now" (15 June noon)
     recent = client.get("/api/dashboard").json()["recent_activity"]
     assert len(recent) == 10

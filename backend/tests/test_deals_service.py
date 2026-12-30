@@ -1,7 +1,7 @@
 from datetime import date
 
 from app.services.deals import is_late
-from conftest import make_deal, post
+from conftest import make_deal
 
 TODAY = date(2026, 6, 15)
 

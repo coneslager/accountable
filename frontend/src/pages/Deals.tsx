@@ -19,7 +19,9 @@ export function CloseDate({ deal }: { deal: Pick<Deal, 'close_date' | 'is_late'>
   if (!deal.close_date) return <span className="muted">None</span>
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-      <span className={`num whitespace-nowrap ${deal.is_late ? 'font-semibold' : ''}`}>{formatDate(deal.close_date, today)}</span>
+      <span className={`num whitespace-nowrap ${deal.is_late ? 'font-semibold' : ''}`}>
+        {formatDate(deal.close_date, today)}
+      </span>
       {deal.is_late && <LateBadge />}
     </span>
   )
@@ -33,13 +35,63 @@ export function Deals() {
 
   const columns = useMemo<Column<Deal>[]>(
     () => [
-      { id: 'name', header: 'Name', sortValue: (d) => d.name, cell: (d) => <Link to={`/deals/${d.id}`} className="font-semibold hover:underline" onClick={(e) => e.stopPropagation()}>{d.name}</Link> },
-      { id: 'organization', header: 'Organization', sortValue: (d) => d.organization_name, cell: (d) => <Link to={`/organizations/${d.organization_id}`} className="text-cerulean hover:underline" onClick={(e) => e.stopPropagation()}>{d.organization_name}</Link> },
-      { id: 'contact', header: 'Main contact', sortValue: (d) => d.contact_name ?? '', cell: (d) => d.contact_name ?? <span className="muted">None</span> },
-      { id: 'stage', header: 'Stage', sortValue: (d) => STAGE_ORDER.indexOf(d.stage), cell: (d) => <StageBadge stage={d.stage} /> },
-      { id: 'value', header: 'Value', align: 'right', sortValue: (d) => d.value_cents, cell: (d) => <Money cents={d.value_cents} /> },
-      { id: 'probability', header: 'Probability', align: 'right', sortValue: (d) => d.probability, cell: (d) => <span className="num">{d.probability}%</span> },
-      { id: 'expected', header: 'Expected', align: 'right', sortValue: (d) => d.expected_cents, cell: (d) => <Money cents={d.expected_cents} /> },
+      {
+        id: 'name',
+        header: 'Name',
+        sortValue: (d) => d.name,
+        cell: (d) => (
+          <Link to={`/deals/${d.id}`} className="font-semibold hover:underline" onClick={(e) => e.stopPropagation()}>
+            {d.name}
+          </Link>
+        ),
+      },
+      {
+        id: 'organization',
+        header: 'Organization',
+        sortValue: (d) => d.organization_name,
+        cell: (d) => (
+          <Link
+            to={`/organizations/${d.organization_id}`}
+            className="text-cerulean hover:underline"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {d.organization_name}
+          </Link>
+        ),
+      },
+      {
+        id: 'contact',
+        header: 'Main contact',
+        sortValue: (d) => d.contact_name ?? '',
+        cell: (d) => d.contact_name ?? <span className="muted">None</span>,
+      },
+      {
+        id: 'stage',
+        header: 'Stage',
+        sortValue: (d) => STAGE_ORDER.indexOf(d.stage),
+        cell: (d) => <StageBadge stage={d.stage} />,
+      },
+      {
+        id: 'value',
+        header: 'Value',
+        align: 'right',
+        sortValue: (d) => d.value_cents,
+        cell: (d) => <Money cents={d.value_cents} />,
+      },
+      {
+        id: 'probability',
+        header: 'Probability',
+        align: 'right',
+        sortValue: (d) => d.probability,
+        cell: (d) => <span className="num">{d.probability}%</span>,
+      },
+      {
+        id: 'expected',
+        header: 'Expected',
+        align: 'right',
+        sortValue: (d) => d.expected_cents,
+        cell: (d) => <Money cents={d.expected_cents} />,
+      },
       { id: 'close', header: 'Close date', sortValue: (d) => d.close_date ?? '', cell: (d) => <CloseDate deal={d} /> },
     ],
     [],
@@ -56,7 +108,11 @@ export function Deals() {
           rowLabel={(d) => d.name}
           searchText={(d) => `${d.name} ${d.organization_name} ${d.contact_name ?? ''}`}
           searchPlaceholder="Search deals"
-          empty={{ message: 'No deals yet. Add one to start your pipeline.', actionLabel: 'Add deal', onAction: () => setEditing('new') }}
+          empty={{
+            message: 'No deals yet. Add one to start your pipeline.',
+            actionLabel: 'Add deal',
+            onAction: () => setEditing('new'),
+          }}
           onRowClick={(d) => nav(`/deals/${d.id}`)}
           onEdit={setEditing}
           onDelete={(d) => setDeleting({ kind: 'deals', id: d.id, name: d.name })}

@@ -66,25 +66,52 @@ function RowMenu({ label, onEdit, onDelete }: { label: string; onEdit?: () => vo
     setOpen(!open)
   }
   return (
-    <div ref={ref} className="relative inline-block" onClick={(e) => e.stopPropagation()}>
-      <button type="button" className="rounded-lg p-1.5 hover:bg-page" aria-label={`Actions for ${label}`} aria-haspopup="menu" aria-expanded={open} onClick={toggle}>
+    <div ref={ref} className="relative inline-block">
+      <button
+        type="button"
+        className="rounded-lg p-1.5 hover:bg-page"
+        aria-label={`Actions for ${label}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={toggle}
+      >
         <MoreHorizontal size={18} />
       </button>
       {open &&
         createPortal(
-        <div role="menu" ref={menuRef} style={{ top: pos.top, right: pos.right }} className="absolute z-30 w-36 rounded-xl bg-white p-1.5 shadow-[0_8px_28px_rgba(7,59,76,.2)]">
-          {onEdit && (
-            <button role="menuitem" type="button" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-page" onClick={() => { setOpen(false); onEdit() }}>
-              <Pencil size={15} /> Edit
-            </button>
-          )}
-          {onDelete && (
-            <button role="menuitem" type="button" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-page" onClick={() => { setOpen(false); onDelete() }}>
-              <Trash2 size={15} /> Delete
-            </button>
-          )}
-        </div>
-      ,
+          <div
+            role="menu"
+            ref={menuRef}
+            style={{ top: pos.top, right: pos.right }}
+            className="absolute z-30 w-36 rounded-xl bg-white p-1.5 shadow-[0_8px_28px_rgba(7,59,76,.2)]"
+          >
+            {onEdit && (
+              <button
+                role="menuitem"
+                type="button"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-page"
+                onClick={() => {
+                  setOpen(false)
+                  onEdit()
+                }}
+              >
+                <Pencil size={15} /> Edit
+              </button>
+            )}
+            {onDelete && (
+              <button
+                role="menuitem"
+                type="button"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-page"
+                onClick={() => {
+                  setOpen(false)
+                  onDelete()
+                }}
+              >
+                <Trash2 size={15} /> Delete
+              </button>
+            )}
+          </div>,
           document.body,
         )}
     </div>
@@ -92,7 +119,19 @@ function RowMenu({ label, onEdit, onDelete }: { label: string; onEdit?: () => vo
 }
 
 export function DataTable<T>({
-  data, columns, rowKey, rowLabel, searchText, searchPlaceholder, empty, onRowClick, onEdit, onDelete, toolbarLeft, actions, initialSort = [],
+  data,
+  columns,
+  rowKey,
+  rowLabel,
+  searchText,
+  searchPlaceholder,
+  empty,
+  onRowClick,
+  onEdit,
+  onDelete,
+  toolbarLeft,
+  actions,
+  initialSort = [],
 }: Props<T>) {
   const [sorting, setSorting] = useState<SortingState>(initialSort)
   const [query, setQuery] = useState('')
@@ -109,7 +148,8 @@ export function DataTable<T>({
         sortingFn: (a, b, id) => {
           const x = a.getValue<string | number | null | undefined>(id)
           const y = b.getValue<string | number | null | undefined>(id)
-          if (typeof x === 'string' && typeof y === 'string') return x.localeCompare(y, 'en', { sensitivity: 'base', numeric: true })
+          if (typeof x === 'string' && typeof y === 'string')
+            return x.localeCompare(y, 'en', { sensitivity: 'base', numeric: true })
           return Number(x ?? 0) - Number(y ?? 0)
         },
         cell: (ctx) => c.cell(ctx.row.original),
@@ -126,7 +166,11 @@ export function DataTable<T>({
     onGlobalFilterChange: setQuery,
     globalFilterFn: (row, _id, value: string) => {
       const hay = searchText(row.original).toLowerCase()
-      return String(value).toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w))
+      return String(value)
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean)
+        .every((w) => hay.includes(w))
     },
     enableSortingRemoval: false,
     getCoreRowModel: getCoreRowModel(),
@@ -143,7 +187,13 @@ export function DataTable<T>({
         <label className="relative block w-72">
           <span className="sr-only">Search</span>
           <Search size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 opacity-60" />
-          <input type="search" className="field !bg-white pl-9" placeholder={searchPlaceholder} value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input
+            type="search"
+            className="field !bg-white pl-9"
+            placeholder={searchPlaceholder}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </label>
         {toolbarLeft}
         <div className="ml-auto flex items-center gap-3">{actions}</div>
@@ -159,9 +209,18 @@ export function DataTable<T>({
                   const sorted = h.column.getIsSorted()
                   const right = (h.column.columnDef.meta as { align?: string } | undefined)?.align === 'right'
                   return (
-                    <th key={h.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={`px-4 py-3 text-xs font-semibold whitespace-nowrap ${right ? 'text-right' : ''}`}>
+                    <th
+                      key={h.id}
+                      scope="col"
+                      aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
+                      className={`px-4 py-3 text-xs font-semibold whitespace-nowrap ${right ? 'text-right' : ''}`}
+                    >
                       {h.column.getCanSort() ? (
-                        <button type="button" className="inline-flex items-center gap-1 font-semibold" onClick={h.column.getToggleSortingHandler()}>
+                        <button
+                          type="button"
+                          className="inline-flex items-center gap-1 font-semibold"
+                          onClick={h.column.getToggleSortingHandler()}
+                        >
                           {flexRender(h.column.columnDef.header, h.getContext())}
                           {sorted === 'asc' && <ArrowUp size={13} aria-hidden />}
                           {sorted === 'desc' && <ArrowDown size={13} aria-hidden />}
@@ -177,7 +236,14 @@ export function DataTable<T>({
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={rowKey(row.original)} className={`group odd:bg-white even:bg-page/50 hover:bg-sea/10 ${onRowClick ? 'cursor-pointer' : ''}`} onClick={() => onRowClick?.(row.original)}>
+                <tr
+                  key={rowKey(row.original)}
+                  className={`group odd:bg-white even:bg-page/50 hover:bg-sea/10 ${onRowClick ? 'cursor-pointer' : ''}`}
+                  onClick={(e) => {
+                    // Links, the row menu and its button do their own thing.
+                    if (!(e.target as Element).closest('a, button, [role="menu"]')) onRowClick?.(row.original)
+                  }}
+                >
                   {row.getVisibleCells().map((cell) => {
                     const right = (cell.column.columnDef.meta as { align?: string } | undefined)?.align === 'right'
                     return (
@@ -188,7 +254,11 @@ export function DataTable<T>({
                   })}
                   {hasActions && (
                     <td className="px-1 text-right">
-                      <RowMenu label={rowLabel(row.original)} onEdit={onEdit && (() => onEdit(row.original))} onDelete={onDelete && (() => onDelete(row.original))} />
+                      <RowMenu
+                        label={rowLabel(row.original)}
+                        onEdit={onEdit && (() => onEdit(row.original))}
+                        onDelete={onDelete && (() => onDelete(row.original))}
+                      />
                     </td>
                   )}
                 </tr>
@@ -196,7 +266,11 @@ export function DataTable<T>({
             </tbody>
           </table>
         )}
-        {data.length > 0 && rows.length === 0 && <p className="px-6 py-10 text-center" data-testid="no-matches">No matches for “{query}”.</p>}
+        {data.length > 0 && rows.length === 0 && (
+          <p className="px-6 py-10 text-center" data-testid="no-matches">
+            No matches for “{query}”.
+          </p>
+        )}
       </div>
     </div>
   )

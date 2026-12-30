@@ -34,7 +34,8 @@ describe('date display', () => {
     expect(formatLongDate('2026-12-23')).toBe('Wednesday, 23 December')
   })
   it('shows today, yesterday and older times in local time', () => {
-    const local = (y: number, m: number, d: number, h: number, min: number) => new Date(y, m - 1, d, h, min).toISOString()
+    const local = (y: number, m: number, d: number, h: number, min: number) =>
+      new Date(y, m - 1, d, h, min).toISOString()
     expect(formatWhen(local(2026, 12, 23, 9, 14), TODAY)).toBe('Today, 09:14')
     expect(formatWhen(local(2026, 12, 22, 16, 0), TODAY)).toBe('Yesterday, 16:00')
     expect(formatWhen(local(2026, 12, 15, 11, 5), TODAY)).toBe('15 Dec, 11:05')

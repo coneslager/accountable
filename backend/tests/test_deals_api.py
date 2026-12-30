@@ -48,4 +48,9 @@ def test_pipeline_totals(client, org):
     assert by["new"]["expected_cents"] == 10000 and by["proposal"]["expected_cents"] == 100000
     assert by["won"]["expected_cents"] is None and by["lost"]["expected_cents"] is None
     assert by["won"]["value_cents"] == 500000 and by["won"]["count"] == 1
-    assert p["totals"] == {"open_value_cents": 300000, "expected_cents": 110000, "open_count": 2, "all_value_cents": 870000}
+    assert p["totals"] == {
+        "open_value_cents": 300000,
+        "expected_cents": 110000,
+        "open_count": 2,
+        "all_value_cents": 870000,
+    }

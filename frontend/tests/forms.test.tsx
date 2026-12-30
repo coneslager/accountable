@@ -5,21 +5,40 @@ import { DealDrawer, DealForm } from '../src/forms/DealForm'
 import { OrganizationForm } from '../src/forms/OrganizationForm'
 import { ApiError } from '../src/api/client'
 import { QueryBoundary } from '../src/components/states'
-import { activitySchema, contactChoices, contactSchema, dealSchema, organizationSchema, probabilityForStage } from '../src/forms/schemas'
+import {
+  activitySchema,
+  contactChoices,
+  contactSchema,
+  dealSchema,
+  organizationSchema,
+  probabilityForStage,
+} from '../src/forms/schemas'
 import { TEST_META } from '../src/components/MetaContext'
 import type { Contact, Deal, Organization } from '../src/lib/types'
 import { renderWithApp } from './test-utils'
 
 const PROB = { new: 10, qualified: 25, proposal: 50, negotiation: 75, won: 100, lost: 0 } as const
 const contact = (id: number, name: string, organization_id: number | null): Contact => ({
-  id, name, email: null, phone: null, job_title: null, organization_id, organization_name: null, status: 'lead',
+  id,
+  name,
+  email: null,
+  phone: null,
+  job_title: null,
+  organization_id,
+  organization_name: null,
+  status: 'lead',
 })
 const orgs: Organization[] = [
   { id: 1, name: 'Acme', website: null, industry: null, notes: null },
   { id: 2, name: 'Bolt', website: null, industry: null, notes: null },
   { id: 3, name: 'Empty Co', website: null, industry: null, notes: null },
 ]
-const contacts = [contact(1, 'Ann (Acme)', 1), contact(2, 'Bo (Bolt)', 2), contact(3, 'Free Lance', null), contact(4, 'Al (Acme)', 1)]
+const contacts = [
+  contact(1, 'Ann (Acme)', 1),
+  contact(2, 'Bo (Bolt)', 2),
+  contact(3, 'Free Lance', null),
+  contact(4, 'Al (Acme)', 1),
+]
 
 describe('required fields', () => {
   it('organization needs a name', () => {
@@ -34,7 +53,15 @@ describe('required fields', () => {
     expect(contactSchema.safeParse({ ...ok, email: 'a@b.co' }).success).toBe(true)
   })
   it('deal needs a name, an organization, a number value and a probability from 0 to 100', () => {
-    const ok = { name: 'D', organization_id: '1', contact_id: '', stage: 'new', value: '12500', probability: '10', close_date: '' }
+    const ok = {
+      name: 'D',
+      organization_id: '1',
+      contact_id: '',
+      stage: 'new',
+      value: '12500',
+      probability: '10',
+      close_date: '',
+    }
     expect(dealSchema.safeParse(ok).success).toBe(true)
     expect(dealSchema.safeParse({ ...ok, name: '' }).success).toBe(false)
     expect(dealSchema.safeParse({ ...ok, organization_id: '' }).success).toBe(false)
@@ -44,7 +71,15 @@ describe('required fields', () => {
     expect(dealSchema.safeParse({ ...ok, value: '' }).success).toBe(true)
   })
   it('activity needs a description', () => {
-    const ok = { contact_id: '1', deal_id: '', type: 'call', description: 'Rang', occurred_at: '2026-12-23T10:00', follow_up_date: '', done: false }
+    const ok = {
+      contact_id: '1',
+      deal_id: '',
+      type: 'call',
+      description: 'Rang',
+      occurred_at: '2026-12-23T10:00',
+      follow_up_date: '',
+      done: false,
+    }
     expect(activitySchema.safeParse(ok).success).toBe(true)
     expect(activitySchema.safeParse({ ...ok, description: ' ' }).success).toBe(false)
     expect(activitySchema.safeParse({ ...ok, type: 'stage_change' }).success).toBe(false)
@@ -91,7 +126,9 @@ describe('DealForm', () => {
   it('limits the contact choices to the chosen organization', async () => {
     setup()
     await userEvent.selectOptions(screen.getByLabelText('Organization'), 'Acme')
-    const options = Array.from(screen.getByLabelText('Main contact').querySelectorAll('option')).map((o) => o.textContent)
+    const options = Array.from(screen.getByLabelText('Main contact').querySelectorAll('option')).map(
+      (o) => o.textContent,
+    )
     expect(options).toEqual(['No main contact', 'Ann (Acme)', 'Al (Acme)'])
   })
   it('clears a contact who is not at the newly chosen organization', async () => {
@@ -116,7 +153,13 @@ describe('DealForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce())
     expect(onSubmit).toHaveBeenCalledWith({
-      name: 'Big sale', organization_id: 1, contact_id: null, stage: 'new', value_cents: 1250000, probability: 10, close_date: null,
+      name: 'Big sale',
+      organization_id: 1,
+      contact_id: null,
+      stage: 'new',
+      value_cents: 1250000,
+      probability: 10,
+      close_date: null,
     })
   })
   it('keeps what was typed and shows the message when the save fails', async () => {
@@ -134,11 +177,24 @@ describe('DealForm', () => {
 
 describe('editing a deal', () => {
   const deal: Deal = {
-    id: 7, name: 'D', organization_id: 1, organization_name: 'Acme', contact_id: 2, contact_name: 'Bo (Bolt)', stage: 'qualified',
-    value_cents: 100, probability: 35, expected_cents: 35, close_date: '2027-02-01', position: 0, is_late: false,
+    id: 7,
+    name: 'D',
+    organization_id: 1,
+    organization_name: 'Acme',
+    contact_id: 2,
+    contact_name: 'Bo (Bolt)',
+    stage: 'qualified',
+    value_cents: 100,
+    probability: 35,
+    expected_cents: 35,
+    close_date: '2027-02-01',
+    position: 0,
+    is_late: false,
   }
   it('restores the saved figures when the stage goes back, and keeps a contact who has moved', async () => {
-    renderWithApp(<DealForm record={deal} organizations={orgs} contacts={contacts} onSubmit={vi.fn()} onCancel={() => {}} />)
+    renderWithApp(
+      <DealForm record={deal} organizations={orgs} contacts={contacts} onSubmit={vi.fn()} onCancel={() => {}} />,
+    )
     expect(screen.getByLabelText('Main contact')).toHaveValue('2')
     await userEvent.selectOptions(screen.getByLabelText('Stage'), 'won')
     expect(screen.getByLabelText('Probability (%)')).toHaveValue('100')
@@ -151,14 +207,27 @@ describe('editing a deal', () => {
 
 describe('close dates the form fills in', () => {
   const closed: Deal = {
-    id: 8, name: 'W', organization_id: 1, organization_name: 'Acme', contact_id: null, contact_name: null, stage: 'won',
-    value_cents: 100, probability: 100, expected_cents: 100, close_date: '2026-12-01', reopen_close_date: '2027-03-15',
-    position: 0, is_late: false,
+    id: 8,
+    name: 'W',
+    organization_id: 1,
+    organization_name: 'Acme',
+    contact_id: null,
+    contact_name: null,
+    stage: 'won',
+    value_cents: 100,
+    probability: 100,
+    expected_cents: 100,
+    close_date: '2026-12-01',
+    reopen_close_date: '2027-03-15',
+    position: 0,
+    is_late: false,
   }
   const pick = (stage: string) => userEvent.selectOptions(screen.getByLabelText('Stage'), stage)
   const date = () => screen.getByLabelText('Close date')
   it('brings back the earlier date when a closed deal is reopened', async () => {
-    renderWithApp(<DealForm record={closed} organizations={orgs} contacts={contacts} onSubmit={vi.fn()} onCancel={() => {}} />)
+    renderWithApp(
+      <DealForm record={closed} organizations={orgs} contacts={contacts} onSubmit={vi.fn()} onCancel={() => {}} />,
+    )
     await pick('proposal')
     expect(date()).toHaveValue('2027-03-15')
     await pick('won')
@@ -171,12 +240,28 @@ describe('close dates the form fills in', () => {
     expect(date()).toHaveValue('')
   })
   it('also when the form opened on Won', async () => {
-    renderWithApp(<DealForm defaults={{ stage: 'won' }} organizations={orgs} contacts={contacts} onSubmit={vi.fn()} onCancel={() => {}} />)
+    renderWithApp(
+      <DealForm
+        defaults={{ stage: 'won' }}
+        organizations={orgs}
+        contacts={contacts}
+        onSubmit={vi.fn()}
+        onCancel={() => {}}
+      />,
+    )
     await pick('new')
     expect(date()).toHaveValue('')
   })
   it('keeps a contact with no organization on a deal started from their page', async () => {
-    renderWithApp(<DealForm defaults={{ contact_id: 3 }} organizations={orgs} contacts={contacts} onSubmit={vi.fn()} onCancel={() => {}} />)
+    renderWithApp(
+      <DealForm
+        defaults={{ contact_id: 3 }}
+        organizations={orgs}
+        contacts={contacts}
+        onSubmit={vi.fn()}
+        onCancel={() => {}}
+      />,
+    )
     await userEvent.selectOptions(screen.getByLabelText('Organization'), 'Acme')
     expect(screen.getByLabelText('Main contact')).toHaveValue('3')
   })
@@ -207,7 +292,9 @@ describe('when the server fails', () => {
 
 describe('other forms keep what was typed on a failed save (R7)', () => {
   it('organization', async () => {
-    const onSubmit = vi.fn().mockRejectedValue(new ApiError("Can't reach the server. Check that Accountable is running, then try again."))
+    const onSubmit = vi
+      .fn()
+      .mockRejectedValue(new ApiError("Can't reach the server. Check that Accountable is running, then try again."))
     renderWithApp(<OrganizationForm onSubmit={onSubmit} onCancel={() => {}} />)
     await userEvent.type(screen.getByLabelText('Name'), 'Acme')
     await userEvent.type(screen.getByLabelText('Notes'), 'Big client')

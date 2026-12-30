@@ -30,14 +30,46 @@ export function Contacts() {
 
   const columns = useMemo<Column<Contact>[]>(
     () => [
-      { id: 'name', header: 'Name', sortValue: (c) => c.name, cell: (c) => <Link to={`/contacts/${c.id}`} className="font-semibold hover:underline" onClick={(e) => e.stopPropagation()}>{c.name}</Link> },
       {
-        id: 'organization', header: 'Organization', sortValue: (c) => c.organization_name ?? '',
-        cell: (c) => c.organization_id ? <Link to={`/organizations/${c.organization_id}`} className="text-cerulean hover:underline" onClick={(e) => e.stopPropagation()}>{c.organization_name}</Link> : <span className="muted">None</span>,
+        id: 'name',
+        header: 'Name',
+        sortValue: (c) => c.name,
+        cell: (c) => (
+          <Link to={`/contacts/${c.id}`} className="font-semibold hover:underline" onClick={(e) => e.stopPropagation()}>
+            {c.name}
+          </Link>
+        ),
+      },
+      {
+        id: 'organization',
+        header: 'Organization',
+        sortValue: (c) => c.organization_name ?? '',
+        cell: (c) =>
+          c.organization_id ? (
+            <Link
+              to={`/organizations/${c.organization_id}`}
+              className="text-cerulean hover:underline"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {c.organization_name}
+            </Link>
+          ) : (
+            <span className="muted">None</span>
+          ),
       },
       { id: 'job_title', header: 'Job title', sortValue: (c) => c.job_title ?? '', cell: (c) => c.job_title ?? '' },
-      { id: 'email', header: 'Email', sortValue: (c) => c.email ?? '', cell: (c) => <span className="num text-xs break-all">{c.email ?? ''}</span> },
-      { id: 'phone', header: 'Phone', sortValue: (c) => c.phone ?? '', cell: (c) => <span className="num text-xs">{c.phone ?? ''}</span> },
+      {
+        id: 'email',
+        header: 'Email',
+        sortValue: (c) => c.email ?? '',
+        cell: (c) => <span className="num text-xs break-all">{c.email ?? ''}</span>,
+      },
+      {
+        id: 'phone',
+        header: 'Phone',
+        sortValue: (c) => c.phone ?? '',
+        cell: (c) => <span className="num text-xs">{c.phone ?? ''}</span>,
+      },
       { id: 'status', header: 'Status', sortValue: (c) => c.status, cell: (c) => <StatusBadge status={c.status} /> },
     ],
     [],
@@ -52,10 +84,15 @@ export function Contacts() {
           columns={columns}
           rowKey={(c) => c.id}
           rowLabel={(c) => c.name}
-          searchText={(c) => `${c.name} ${c.email ?? ''} ${c.phone ?? ''} ${c.job_title ?? ''} ${c.organization_name ?? ''}`}
+          searchText={(c) =>
+            `${c.name} ${c.email ?? ''} ${c.phone ?? ''} ${c.job_title ?? ''} ${c.organization_name ?? ''}`
+          }
           searchPlaceholder="Search contacts"
           empty={{
-            message: filter === 'all' ? 'No contacts yet. Add one to get started.' : `No ${filter} contacts. Add one to get started.`,
+            message:
+              filter === 'all'
+                ? 'No contacts yet. Add one to get started.'
+                : `No ${filter} contacts. Add one to get started.`,
             actionLabel: 'Add contact',
             onAction: () => setEditing('new'),
           }}

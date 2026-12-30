@@ -136,10 +136,11 @@ The confirmation counts each row of this table that applies, such as "This also 
 
 ```
 accountable/
-  package.json          npm workspace root: dev, test, seed
+  package.json          npm workspace root: dev, test, check, format, seed
+  eslint.config.js      lint rules for the frontend
   pyproject.toml        uv project (backend)
   uv.lock
-  scripts/              dev, test and seed launchers (Node)
+  scripts/              dev, test, check and seed launchers (Node)
   backend/
     app/
       main.py           FastAPI app, host check, error messages, router mounting
@@ -279,7 +280,18 @@ Written by `seed.py`, using dates relative to today (Concern 9). Names and compa
 
 ### Testing
 
-`npm test` runs all three suites and fails if any test fails.
+`npm test` runs all three suites and fails if any test fails. The pytest and Vitest suites also fail below 80% coverage: of lines and branches together for the backend, and of lines, statements, functions and branches each for the frontend.
+
+`npm run check` runs every check, and fails if any one fails:
+
+- Prettier and ESLint on `frontend/`, with the recommended JavaScript, TypeScript, React Hooks and accessibility rules.
+- `ruff format` and `ruff check` on `backend/`.
+- A cyclomatic complexity of at most 15 per function (ESLint `complexity`, ruff `C901`).
+- `tsc` on the frontend and `ty` on the backend.
+- gitleaks on the git history and on the working tree. The working tree scan skips the git-ignored `.env` and `.venv`.
+- `npm test`.
+
+`npm run check:quick` is the same without the end-to-end tests. `npm run format` fixes formatting. gitleaks is installed separately; everything else comes with `npm install` and `uv sync`. `tsc` is TypeScript 7. ESLint uses TypeScript 6 alongside it, because typescript-eslint doesn't support 7 yet.
 
 - **pytest** (`backend/tests/`): stage and probability rules, moves, every delete rule and its counts, activity rules, dashboard figures against known data, the sample data.
 - **Vitest** (`frontend/tests/`): money and date formatting, the late rule, board totals after a move, table sort and search, forms and dialogs.

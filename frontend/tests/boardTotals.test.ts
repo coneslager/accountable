@@ -5,14 +5,32 @@ const PROB: Record<StageKey, number> = { new: 10, qualified: 25, proposal: 50, n
 const STAGES: StageKey[] = ['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost']
 
 const deal = (id: number, stage: StageKey, dollars: number, probability = PROB[stage]): Deal => ({
-  id, name: `D${id}`, organization_id: 1, organization_name: 'Org', contact_id: null, contact_name: null, stage,
-  value_cents: dollars * 100, probability, expected_cents: 0, close_date: null, position: 0, is_late: false,
+  id,
+  name: `D${id}`,
+  organization_id: 1,
+  organization_name: 'Org',
+  contact_id: null,
+  contact_name: null,
+  stage,
+  value_cents: dollars * 100,
+  probability,
+  expected_cents: 0,
+  close_date: null,
+  position: 0,
+  is_late: false,
 })
 
 const board = (deals: Deal[]): Pick<PipelineColumn, 'stage' | 'deals'>[] =>
   STAGES.map((stage) => ({ stage, deals: deals.filter((d) => d.stage === stage) }))
 
-const base = () => board([deal(1, 'new', 1000), deal(2, 'new', 2000), deal(3, 'proposal', 4000), deal(4, 'won', 5000), deal(5, 'lost', 700)])
+const base = () =>
+  board([
+    deal(1, 'new', 1000),
+    deal(2, 'new', 2000),
+    deal(3, 'proposal', 4000),
+    deal(4, 'won', 5000),
+    deal(5, 'lost', 700),
+  ])
 
 describe('boardTotals', () => {
   it('sums each column and the open board', () => {
@@ -35,7 +53,10 @@ describe('applyMove', () => {
   it('across columns changes stage and probability, and the totals', () => {
     const moved = applyMove(base(), 1, 'proposal', 0, PROB)
     const t = boardTotals(moved)
-    expect(moved.find((c) => c.stage === 'proposal')!.deals.map((d) => [d.id, d.probability])).toEqual([[1, 50], [3, 50]])
+    expect(moved.find((c) => c.stage === 'proposal')!.deals.map((d) => [d.id, d.probability])).toEqual([
+      [1, 50],
+      [3, 50],
+    ])
     expect(t.columns.find((c) => c.stage === 'new')).toMatchObject({ count: 1, value: 200000, expected: 20000 })
     expect(t.columns.find((c) => c.stage === 'proposal')).toMatchObject({ count: 2, value: 500000, expected: 250000 })
     expect(t.openValue).toBe(700000)
@@ -44,7 +65,10 @@ describe('applyMove', () => {
     const before = boardTotals(base())
     const moved = applyMove(base(), 2, 'new', 0, PROB)
     const col = moved.find((c) => c.stage === 'new')!
-    expect(col.deals.map((d) => [d.id, d.position])).toEqual([[2, 0], [1, 1]])
+    expect(col.deals.map((d) => [d.id, d.position])).toEqual([
+      [2, 0],
+      [1, 1],
+    ])
     expect(boardTotals(moved)).toEqual(before)
   })
   it('keeps a hand-set probability when the stage does not change', () => {

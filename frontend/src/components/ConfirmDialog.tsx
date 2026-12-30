@@ -13,7 +13,17 @@ export interface ConfirmDialogProps {
   onCancel: () => void
 }
 
-export function ConfirmDialog({ title, lines, confirmLabel = 'Delete', busy, loading, blocked, error, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  title,
+  lines,
+  confirmLabel = 'Delete',
+  busy,
+  loading,
+  blocked,
+  error,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel()
     document.addEventListener('keydown', onKey)
@@ -23,7 +33,12 @@ export function ConfirmDialog({ title, lines, confirmLabel = 'Delete', busy, loa
   return (
     <div className="fixed inset-0 z-50 grid place-items-center">
       <div className="absolute inset-0 bg-ink/40" onClick={onCancel} aria-hidden />
-      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" className="relative w-[440px] max-w-[92vw] rounded-[14px] bg-white p-6 shadow-[0_20px_50px_rgba(7,59,76,.3)]">
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+        className="relative w-[440px] max-w-[92vw] rounded-[14px] bg-white p-6 shadow-[0_20px_50px_rgba(7,59,76,.3)]"
+      >
         <h2 id="confirm-title" className="mb-3 text-lg font-semibold">
           {title}
         </h2>

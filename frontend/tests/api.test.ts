@@ -32,16 +32,33 @@ describe('api errors', () => {
 
 describe('optimisticMove', () => {
   const deal = (id: number, stage: StageKey): Deal => ({
-    id, name: `D${id}`, organization_id: 1, organization_name: 'O', contact_id: null, contact_name: null, stage,
-    value_cents: 100000, probability: PROB[stage], expected_cents: 0, close_date: null, position: 0, is_late: false,
+    id,
+    name: `D${id}`,
+    organization_id: 1,
+    organization_name: 'O',
+    contact_id: null,
+    contact_name: null,
+    stage,
+    value_cents: 100000,
+    probability: PROB[stage],
+    expected_cents: 0,
+    close_date: null,
+    position: 0,
+    is_late: false,
   })
   const board = (): Pipeline => ({
     columns: (['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost'] as StageKey[]).map((stage) => ({
-      stage, label: stage, count: 0, value_cents: 0, expected_cents: null, deals: stage === 'new' ? [deal(1, 'new')] : [],
+      stage,
+      label: stage,
+      count: 0,
+      value_cents: 0,
+      expected_cents: null,
+      deals: stage === 'new' ? [deal(1, 'new')] : [],
     })),
     totals: { open_value_cents: 0, expected_cents: 0, open_count: 0, all_value_cents: 0 },
   })
-  const stageOf = (qc: QueryClient) => qc.getQueryData<Pipeline>(['pipeline'])!.columns.find((c) => c.deals.length)!.stage
+  const stageOf = (qc: QueryClient) =>
+    qc.getQueryData<Pipeline>(['pipeline'])!.columns.find((c) => c.deals.length)!.stage
 
   it('moves the card before the server answers', async () => {
     const qc = new QueryClient()

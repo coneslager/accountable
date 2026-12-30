@@ -1,14 +1,10 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 
 export function Drawer({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
-
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
-    const first = ref.current?.querySelector<HTMLElement>('input, select, textarea')
-    first?.focus()
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
 
@@ -16,7 +12,6 @@ export function Drawer({ title, onClose, children }: { title: string; onClose: (
     <div className="fixed inset-0 z-40 flex justify-end">
       <div className="absolute inset-0 bg-ink/30" onClick={onClose} aria-hidden />
       <div
-        ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label={title}

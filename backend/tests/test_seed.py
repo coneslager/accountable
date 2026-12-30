@@ -1,9 +1,8 @@
 from datetime import date, timedelta
 
-from sqlalchemy import func, select, update
-
 from app.db import activities, contacts, create_tables, deals, make_engine, organizations
 from app.seed import reset, seed
+from sqlalchemy import func, select, update
 
 
 def fresh(tmp_path, today):
@@ -51,18 +50,30 @@ def test_dates_are_relative_to_the_day(tmp_path):
     for today in (date(2026, 6, 15), date(2027, 1, 3), date(2026, 3, 1)):
         engine = fresh(tmp_path / today.isoformat(), today)
         with engine.connect() as c:
-            late = count(c, deals, deals.c.stage.in_(["new", "qualified", "proposal", "negotiation"]), deals.c.close_date < today)
+            late = count(
+                c, deals, deals.c.stage.in_(["new", "qualified", "proposal", "negotiation"]), deals.c.close_date < today
+            )
             assert 3 <= late <= 4
-            future = count(c, deals, deals.c.stage.in_(["new", "qualified", "proposal", "negotiation"]), deals.c.close_date > today)
+            future = count(
+                c, deals, deals.c.stage.in_(["new", "qualified", "proposal", "negotiation"]), deals.c.close_date > today
+            )
             assert future >= 15
-            latest = c.execute(select(func.max(deals.c.close_date)).where(deals.c.stage.in_(["new", "qualified", "proposal", "negotiation"]))).scalar()
+            latest = c.execute(
+                select(func.max(deals.c.close_date)).where(
+                    deals.c.stage.in_(["new", "qualified", "proposal", "negotiation"])
+                )
+            ).scalar()
             assert latest <= today + timedelta(days=90)
             closed = c.execute(select(deals.c.close_date).where(deals.c.stage.in_(["won", "lost"]))).scalars().all()
             assert all(d <= today for d in closed)
             assert min(closed) > today - timedelta(days=200)
             overdue = count(c, activities, activities.c.follow_up_date < today, activities.c.done.is_(False))
             upcoming = count(
-                c, activities, activities.c.follow_up_date >= today, activities.c.follow_up_date <= today + timedelta(days=14), activities.c.done.is_(False)
+                c,
+                activities,
+                activities.c.follow_up_date >= today,
+                activities.c.follow_up_date <= today + timedelta(days=14),
+                activities.c.done.is_(False),
             )
             done = count(c, activities, activities.c.done.is_(True), activities.c.follow_up_date.is_not(None))
             assert (overdue, upcoming) == (3, 5) and done >= 1

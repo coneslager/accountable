@@ -1,5 +1,3 @@
-from typing import Optional
-
 from fastapi import APIRouter, Request
 from sqlalchemy import insert, select, update
 
@@ -26,12 +24,15 @@ def _get(conn, contact_id: int) -> dict:
 
 
 def _check_org(conn, org_id):
-    if org_id is not None and conn.execute(select(organizations.c.id).where(organizations.c.id == org_id)).first() is None:
+    if (
+        org_id is not None
+        and conn.execute(select(organizations.c.id).where(organizations.c.id == org_id)).first() is None
+    ):
         raise RuleError("Choose an organization that exists.")
 
 
 @router.get("/contacts")
-def list_contacts(request: Request, status: Optional[Status] = None):
+def list_contacts(request: Request, status: Status | None = None):
     with tx(request) as conn:
         q = _query.order_by(contacts.c.name)
         if status:
