@@ -69,7 +69,7 @@ function RowMenu({ label, onEdit, onDelete }: { label: string; onEdit?: () => vo
     <div ref={ref} className="relative inline-block">
       <button
         type="button"
-        className="rounded-lg p-1.5 hover:bg-page"
+        className="rounded-lg p-1.5 hover:bg-inset"
         aria-label={`Actions for ${label}`}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -83,13 +83,13 @@ function RowMenu({ label, onEdit, onDelete }: { label: string; onEdit?: () => vo
             role="menu"
             ref={menuRef}
             style={{ top: pos.top, right: pos.right }}
-            className="absolute z-30 w-36 rounded-xl bg-white p-1.5 shadow-[0_8px_28px_rgba(7,59,76,.2)]"
+            className="absolute z-30 w-36 rounded-xl bg-panel p-1.5 shadow-[0_8px_28px_var(--color-shadow-menu)]"
           >
             {onEdit && (
               <button
                 role="menuitem"
                 type="button"
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-page"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-inset"
                 onClick={() => {
                   setOpen(false)
                   onEdit()
@@ -102,7 +102,7 @@ function RowMenu({ label, onEdit, onDelete }: { label: string; onEdit?: () => vo
               <button
                 role="menuitem"
                 type="button"
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-page"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-inset"
                 onClick={() => {
                   setOpen(false)
                   onDelete()
@@ -189,7 +189,7 @@ export function DataTable<T>({
           <Search size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 opacity-60" />
           <input
             type="search"
-            className="field !bg-white pl-9"
+            className="field !bg-panel pl-9"
             placeholder={searchPlaceholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -238,7 +238,7 @@ export function DataTable<T>({
               {rows.map((row) => (
                 <tr
                   key={rowKey(row.original)}
-                  className={`group odd:bg-white even:bg-page/50 hover:bg-sea/10 ${onRowClick ? 'cursor-pointer' : ''}`}
+                  className={`group odd:bg-panel even:bg-inset/50 hover:bg-sea/10 ${onRowClick ? 'cursor-pointer' : ''}`}
                   onClick={(e) => {
                     // Links, the row menu and its button do their own thing.
                     if (!(e.target as Element).closest('a, button, [role="menu"]')) onRowClick?.(row.original)

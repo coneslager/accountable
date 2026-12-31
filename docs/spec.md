@@ -281,7 +281,7 @@ The brand skill (`.claude/skills/brand`) takes priority over any general design 
 | Lost stage, with its text | Sea Mist, Midnight | `#5B737B`, white |
 | Gridlines | `#E3EAEC` | `#17333D` |
 
-  Text on a solid Sea Green, Marigold or Coral fill stays Midnight in both modes. Text on a tint (status badges, late badges, messages, column headers) is the mode's ink. Board column and badge tints are the mode's stage and status colors laid over black. Behind a drawer or dialog the page is veiled in Midnight. A dark shadow can't be seen on black, so dialogs, drawers, menus, tooltips and a dragged card cast a faint Sea Mist one.
+  Text on a solid Sea Green, Marigold or Coral fill stays Midnight in both modes. Text on a tint (status badges, late badges, messages, column headers) is the mode's ink. Board column and badge tints are the mode's stage and status colors laid over black. Behind a drawer or dialog the page is veiled in Midnight. A dark shadow can't be seen on black, so dialogs, drawers, menus, tooltips and a dragged card cast a faint Sea Mist one. To stay readable on black, placeholder text and the faded details under timeline entries are a little stronger than in light mode. The charts' hover line takes the gridline color.
 - **Wording**: plain business English and short labels, such as "Add deal", "Log activity", "Mark done". No exclamation marks. The empty state for deals reads "No deals yet. Add one to start your pipeline."
 
 ### Screens

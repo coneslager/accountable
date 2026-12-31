@@ -1,6 +1,6 @@
 # Status
 
-The MVP is built and the automated tests pass. `docs/spec.md` describes the product as it stands, and the MVP's intent and plan are in `docs/changes/mvp/`. Success criterion 8 of that intent, a person using every screen in a real browser, is still to do (see "Still to do").
+The MVP and dark mode are built and the automated tests pass. `docs/spec.md` describes the product as it stands, and the MVP's intent and plan are in `docs/changes/mvp/`. Success criterion 8 of that intent, a person using every screen in a real browser, is still to do (see "Still to do").
 
 ## How to run it
 
@@ -36,7 +36,17 @@ The sample data uses dates relative to today, so late deals and overdue follow-u
 - **Backend** (`backend/app`): FastAPI and SQLAlchemy Core over SQLite. Every endpoint in the spec's API table, the stage-change rule, positions, the delete rules with their impact counts, the dashboard figures, and the seed.
 - **Frontend** (`frontend/src`): React, Vite, Tailwind with the brand tokens, bundled fonts, TanStack Query and Table, React Hook Form with Zod, `@hello-pangea/dnd`, Recharts.
 - **Screens**: Dashboard, Organizations, Contacts (with status tabs), Deals, Pipeline, and a detail page for each record type. Activities are logged from the contact and deal pages, and edited and deleted there and on the organization page.
-- **Tests**: 61 pytest, 113 Vitest and 12 Playwright specs (37 tests). They cover the Proof section of `docs/changes/mvp/plan.md` and the review fixes below.
+- **Tests**: 61 pytest, 174 Vitest and 13 Playwright specs (43 tests). They cover the Proof sections of `docs/changes/mvp/plan.md` and `docs/changes/dark-mode/plan.md`, and the review fixes below.
+
+## Dark mode (30 December 2026)
+
+Built to `docs/changes/dark-mode/plan.md` (R70 to R73). Screenshots of the dashboard and pipeline in both modes are in that folder.
+
+- **Light mode against the baseline.** After the colors moved to tokens, 19 screenshots taken before the change matched pixel for pixel. With the switch added, the sticky sidebar changes how Chrome smooths a little text (the row menu) and shades some chart pixels by up to 2 levels in 255. No color or layout differs apart from the switch.
+- **Shadows.** Tailwind fixes a shadow token's value when it builds the class, so the tokens are the shadow colors, and each component keeps its shadow's shape.
+- **Tints** are written as `rgba()`: Chrome rounds `rgb(... / 0.3)` one level differently.
+- **Additions for dark mode** that the plan didn't list: tokens for placeholder text, the chart hover line and the fade on timeline details. The last was needed for faded links to reach 4.5:1.
+- **Not checked.** The open date picker, open select list and scrollbars in dark mode: the page sets `color-scheme: dark`, but screenshots don't show these. Look at them by hand.
 
 ## Decisions and differences from the plan
 

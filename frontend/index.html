@@ -5,6 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Accountable</title>
+    <!-- Sets the mode before anything is drawn, so a reload in dark mode shows no light frame. -->
+    <script>
+      try {
+        if (localStorage.getItem('accountable-theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+      } catch {
+        // Storage is blocked: stay light.
+      }
+    </script>
+    <link rel="stylesheet" href="/src/styles/index.css" />
   </head>
   <body>
     <div id="root"></div>

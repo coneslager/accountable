@@ -3,36 +3,36 @@ import type { StageKey, StatusKey } from './types'
 export const STAGE_ORDER: StageKey[] = ['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost']
 
 export const STAGE_COLOR: Record<StageKey, string> = {
-  new: '#06D6A0',
-  qualified: '#FFC145',
-  proposal: '#F78C6B',
-  negotiation: '#118AB2',
-  won: '#073B4C',
-  lost: '#CDD8DB',
+  new: 'var(--color-stage-new)',
+  qualified: 'var(--color-stage-qualified)',
+  proposal: 'var(--color-stage-proposal)',
+  negotiation: 'var(--color-stage-negotiation)',
+  won: 'var(--color-stage-won)',
+  lost: 'var(--color-stage-lost)',
 }
 
 /** Text colour on the solid stage colour. */
 export const STAGE_TEXT: Record<StageKey, string> = {
-  new: '#073B4C',
-  qualified: '#073B4C',
-  proposal: '#073B4C',
-  negotiation: '#FFFFFF',
-  won: '#FFFFFF',
-  lost: '#073B4C',
+  new: 'var(--color-stage-new-text)',
+  qualified: 'var(--color-stage-qualified-text)',
+  proposal: 'var(--color-stage-proposal-text)',
+  negotiation: 'var(--color-stage-negotiation-text)',
+  won: 'var(--color-stage-won-text)',
+  lost: 'var(--color-stage-lost-text)',
 }
 
 /** Column backgrounds on the board. */
 export const STAGE_TINT: Record<StageKey, string> = {
-  new: 'rgba(6,214,160,.16)',
-  qualified: 'rgba(255,193,69,.22)',
-  proposal: 'rgba(247,140,107,.2)',
-  negotiation: 'rgba(17,138,178,.15)',
-  won: 'rgba(7,59,76,.12)',
-  lost: 'rgba(205,216,219,.55)',
+  new: 'var(--color-stage-new-tint)',
+  qualified: 'var(--color-stage-qualified-tint)',
+  proposal: 'var(--color-stage-proposal-tint)',
+  negotiation: 'var(--color-stage-negotiation-tint)',
+  won: 'var(--color-stage-won-tint)',
+  lost: 'var(--color-stage-lost-tint)',
 }
 
 export const STATUS_TINT: Record<StatusKey, string> = {
-  lead: 'rgba(255,193,69,.4)',
-  qualified: 'rgba(17,138,178,.2)',
-  customer: 'rgba(6,214,160,.3)',
+  lead: 'var(--color-status-lead)',
+  qualified: 'var(--color-status-qualified)',
+  customer: 'var(--color-status-customer)',
 }

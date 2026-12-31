@@ -52,7 +52,7 @@ export function Deals() {
         cell: (d) => (
           <Link
             to={`/organizations/${d.organization_id}`}
-            className="text-cerulean hover:underline"
+            className="text-link hover:underline"
             onClick={(e) => e.stopPropagation()}
           >
             {d.organization_name}

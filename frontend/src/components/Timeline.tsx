@@ -6,10 +6,10 @@ import { LateBadge } from './Badges'
 import { useAppMeta } from './MetaContext'
 
 const ICON: Record<ActivityType, { icon: typeof FileText; bg: string; label: string }> = {
-  note: { icon: FileText, bg: 'rgba(247,140,107,.3)', label: 'Note' },
-  call: { icon: Phone, bg: 'rgba(6,214,160,.25)', label: 'Call' },
-  email: { icon: Mail, bg: 'rgba(17,138,178,.18)', label: 'Email' },
-  stage_change: { icon: ArrowRight, bg: 'rgba(255,193,69,.4)', label: 'Stage change' },
+  note: { icon: FileText, bg: 'var(--color-activity-note)', label: 'Note' },
+  call: { icon: Phone, bg: 'var(--color-activity-call)', label: 'Call' },
+  email: { icon: Mail, bg: 'var(--color-activity-email)', label: 'Email' },
+  stage_change: { icon: ArrowRight, bg: 'var(--color-activity-stage)', label: 'Stage change' },
 }
 
 interface Props {
@@ -31,7 +31,7 @@ function TargetLink({ a }: { a: Activity }) {
   if (!name) return null
   const to = a.deal_id ? `/deals/${a.deal_id}` : `/contacts/${a.contact_id}`
   return (
-    <Link to={to} className="text-cerulean hover:underline">
+    <Link to={to} className="text-link hover:underline">
       {a.deal_name ? `${a.deal_name}${a.organization_name ? `, ${a.organization_name}` : ''}` : a.contact_name}
     </Link>
   )
@@ -59,7 +59,7 @@ function EntryActions({ a, onEdit, onDelete }: Pick<EntryProps, 'a' | 'onEdit' |
       {edit && (
         <button
           type="button"
-          className="rounded-lg p-1.5 hover:bg-page"
+          className="rounded-lg p-1.5 hover:bg-inset"
           aria-label={`Edit ${a.description}`}
           onClick={() => edit(a)}
         >
@@ -69,7 +69,7 @@ function EntryActions({ a, onEdit, onDelete }: Pick<EntryProps, 'a' | 'onEdit' |
       {onDelete && (
         <button
           type="button"
-          className="rounded-lg p-1.5 hover:bg-page"
+          className="rounded-lg p-1.5 hover:bg-inset"
           aria-label={`Delete ${a.description}`}
           onClick={() => onDelete(a)}
         >
@@ -85,7 +85,7 @@ function EntryMeta({ a, showTarget, compact }: Pick<EntryProps, 'a' | 'showTarge
   const { today } = useAppMeta()
   if (compact) return <div className="text-xs">{showTarget && <TargetLink a={a} />}</div>
   return (
-    <div className="text-xs opacity-70">
+    <div className="text-xs opacity-(--fade-meta)">
       {showTarget && (
         <>
           <TargetLink a={a} />

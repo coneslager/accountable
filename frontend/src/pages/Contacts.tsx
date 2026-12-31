@@ -48,7 +48,7 @@ export function Contacts() {
           c.organization_id ? (
             <Link
               to={`/organizations/${c.organization_id}`}
-              className="text-cerulean hover:underline"
+              className="text-link hover:underline"
               onClick={(e) => e.stopPropagation()}
             >
               {c.organization_name}
@@ -101,7 +101,7 @@ export function Contacts() {
           onDelete={(c) => setDeleting({ kind: 'contacts', id: c.id, name: c.name })}
           initialSort={[{ id: 'name', desc: false }]}
           toolbarLeft={
-            <div role="tablist" aria-label="Filter by status" className="flex gap-1 rounded-[10px] bg-white p-1">
+            <div role="tablist" aria-label="Filter by status" className="flex gap-1 rounded-[10px] bg-panel p-1">
               {TABS.map((t) => (
                 <button
                   key={t.key}
@@ -109,7 +109,7 @@ export function Contacts() {
                   type="button"
                   aria-selected={filter === t.key}
                   onClick={() => setFilter(t.key)}
-                  className={`rounded-lg px-3 py-1.5 font-medium ${filter === t.key ? 'bg-sea/25 font-bold' : 'hover:bg-page'}`}
+                  className={`rounded-lg px-3 py-1.5 font-medium ${filter === t.key ? 'bg-sea/25 font-bold' : 'hover:bg-inset'}`}
                 >
                   {t.label} <span className="num text-xs opacity-70">{counts(t.key)}</span>
                 </button>

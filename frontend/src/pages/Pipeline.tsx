@@ -42,7 +42,7 @@ function Card({ deal, index }: { deal: Deal; index: number }) {
             onKeyDown={(e) => {
               if (e.key === 'Enter') nav(`/deals/${deal.id}`)
             }}
-            className={`mb-[9px] cursor-grab rounded-[10px] bg-white p-3 ${snapshot.isDragging ? 'shadow-[0_14px_28px_rgba(7,59,76,.22)]' : ''}`}
+            className={`mb-[9px] cursor-grab rounded-[10px] bg-panel p-3 ${snapshot.isDragging ? 'shadow-[0_14px_28px_var(--color-shadow-drag)]' : ''}`}
           >
             <div className="text-[13.5px] leading-tight font-semibold">{deal.name}</div>
             <div className="mt-0.5 mb-[9px] text-xs opacity-70">{deal.organization_name}</div>
@@ -187,7 +187,7 @@ export function Pipeline() {
                     </Droppable>
                     <button
                       type="button"
-                      className="flex w-full items-center gap-1.5 rounded-lg px-1 py-2 text-[12.5px] font-semibold opacity-80 hover:bg-white/50"
+                      className="flex w-full items-center gap-1.5 rounded-lg px-1 py-2 text-[12.5px] font-semibold opacity-80 hover:bg-panel/50"
                       onClick={() => setAdding(col.stage)}
                       aria-label={`Add deal to ${col.label}`}
                     >

@@ -20,7 +20,7 @@ import { CloseDate } from './Deals'
 function Crumbs({ to, label, name }: { to: string; label: string; name: string }) {
   return (
     <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-1 text-[13px] opacity-80">
-      <Link to={to} className="text-cerulean hover:underline">
+      <Link to={to} className="text-link hover:underline">
         {label}
       </Link>
       <ChevronRight size={14} />
@@ -283,7 +283,7 @@ export function ContactDetail() {
                   [
                     'Organization',
                     c.organization && (
-                      <Link to={`/organizations/${c.organization.id}`} className="text-cerulean hover:underline">
+                      <Link to={`/organizations/${c.organization.id}`} className="text-link hover:underline">
                         {c.organization.name}
                       </Link>
                     ),
@@ -349,14 +349,14 @@ export function DealDetail() {
                   ['Stage', <StageBadge key="s" stage={d.stage} />],
                   [
                     'Organization',
-                    <Link key="o" to={`/organizations/${d.organization_id}`} className="text-cerulean hover:underline">
+                    <Link key="o" to={`/organizations/${d.organization_id}`} className="text-link hover:underline">
                       {d.organization_name}
                     </Link>,
                   ],
                   [
                     'Main contact',
                     d.contact_id && (
-                      <Link key="c" to={`/contacts/${d.contact_id}`} className="text-cerulean hover:underline">
+                      <Link key="c" to={`/contacts/${d.contact_id}`} className="text-link hover:underline">
                         {d.contact_name}
                       </Link>
                     ),

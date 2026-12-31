@@ -32,12 +32,12 @@ export function ConfirmDialog({
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center">
-      <div className="absolute inset-0 bg-ink/40" onClick={onCancel} aria-hidden />
+      <div className="absolute inset-0 bg-scrim/40" onClick={onCancel} aria-hidden />
       <div
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
-        className="relative w-[440px] max-w-[92vw] rounded-[14px] bg-white p-6 shadow-[0_20px_50px_rgba(7,59,76,.3)]"
+        className="relative w-[440px] max-w-[92vw] rounded-[14px] bg-panel p-6 shadow-[0_20px_50px_var(--color-shadow-dialog)]"
       >
         <h2 id="confirm-title" className="mb-3 text-lg font-semibold">
           {title}

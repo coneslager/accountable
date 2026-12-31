@@ -14,8 +14,14 @@ import { formatMoney, formatMoneyCompact } from '../lib/money'
 import { STAGE_COLOR } from '../lib/stages'
 import type { Dashboard as DashboardData, FollowUp } from '../lib/types'
 
-const axis = { fontSize: 11, fill: '#073B4C', opacity: 0.7 }
-const tooltipStyle = { borderRadius: 8, border: 'none', boxShadow: '0 8px 24px rgba(7,59,76,.18)', fontSize: 12 }
+const axis = { fontSize: 11, fill: 'var(--color-ink)', opacity: 0.7 }
+const tooltipStyle = {
+  background: 'var(--color-panel)',
+  borderRadius: 8,
+  border: 'none',
+  boxShadow: '0 8px 24px var(--color-shadow-tooltip)',
+  fontSize: 12,
+}
 
 function lastMonthName(today: string) {
   const [y, m] = today.split('-').map(Number)
@@ -71,7 +77,7 @@ function FollowUpRow({ f }: { f: FollowUp }) {
       />
       <div className="min-w-0">
         <b className="block text-[13px] font-semibold break-words">{f.description}</b>
-        <Link to={to} className="block text-xs text-cerulean hover:underline">
+        <Link to={to} className="block text-xs text-link hover:underline">
           {where}
         </Link>
       </div>
@@ -109,11 +115,11 @@ function Charts({ d }: { d: DashboardData }) {
             <AreaChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="revFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#06D6A0" stopOpacity={0.28} />
-                  <stop offset="1" stopColor="#06D6A0" stopOpacity={0} />
+                  <stop offset="0" stopColor="var(--color-sea)" stopOpacity={0.28} />
+                  <stop offset="1" stopColor="var(--color-sea)" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid stroke="#E3EAEC" vertical={false} />
+              <CartesianGrid stroke="var(--color-grid)" vertical={false} />
               <XAxis dataKey="label" tick={axis} tickLine={false} axisLine={false} interval={0} tickMargin={8} />
               <YAxis
                 tick={{ ...axis, fontFamily: 'JetBrains Mono' }}
@@ -124,13 +130,14 @@ function Charts({ d }: { d: DashboardData }) {
               />
               <Tooltip
                 contentStyle={tooltipStyle}
+                cursor={{ stroke: 'var(--color-cursor-line)' }}
                 labelFormatter={(_l, p) => p?.[0]?.payload?.long ?? ''}
                 formatter={(v) => [formatMoney(Number(v)), 'Revenue won']}
               />
               <Area
                 type="linear"
                 dataKey="revenue_cents"
-                stroke="#06D6A0"
+                stroke="var(--color-sea)"
                 strokeWidth={3}
                 fill="url(#revFill)"
                 dot={({ key, cx, cy, index }) => {
@@ -141,13 +148,13 @@ function Charts({ d }: { d: DashboardData }) {
                       cx={cx}
                       cy={cy}
                       r={latest ? 5.5 : 3.5}
-                      fill={latest ? '#06D6A0' : '#fff'}
-                      stroke="#06D6A0"
+                      fill={latest ? 'var(--color-sea)' : 'var(--color-panel)'}
+                      stroke="var(--color-sea)"
                       strokeWidth={2.5}
                     />
                   )
                 }}
-                activeDot={{ r: 5.5 }}
+                activeDot={{ r: 5.5, stroke: 'var(--color-panel)' }}
                 isAnimationActive={false}
               />
             </AreaChart>
@@ -178,7 +185,7 @@ function Charts({ d }: { d: DashboardData }) {
         >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barGap={2}>
-              <CartesianGrid stroke="#E3EAEC" vertical={false} />
+              <CartesianGrid stroke="var(--color-grid)" vertical={false} />
               <XAxis dataKey="label" tick={axis} tickLine={false} axisLine={false} tickMargin={8} />
               <YAxis
                 tick={{ ...axis, fontFamily: 'JetBrains Mono' }}
@@ -189,13 +196,13 @@ function Charts({ d }: { d: DashboardData }) {
               />
               <Tooltip
                 contentStyle={tooltipStyle}
-                cursor={{ fill: 'rgba(7,59,76,.05)' }}
+                cursor={{ fill: 'var(--color-cursor)', stroke: 'var(--color-cursor-line)' }}
                 labelFormatter={(_l, p) => p?.[0]?.payload?.long ?? ''}
               />
               <Bar
                 dataKey="won"
                 name="Won"
-                fill="#06D6A0"
+                fill="var(--color-sea)"
                 radius={[3, 3, 0, 0]}
                 maxBarSize={12}
                 isAnimationActive={false}
@@ -203,7 +210,7 @@ function Charts({ d }: { d: DashboardData }) {
               <Bar
                 dataKey="lost"
                 name="Lost"
-                fill="#F78C6B"
+                fill="var(--color-coral)"
                 radius={[3, 3, 0, 0]}
                 maxBarSize={12}
                 isAnimationActive={false}
@@ -293,7 +300,7 @@ function Body({ d }: { d: DashboardData }) {
                   {f.count} {f.count === 1 ? 'deal' : 'deals'}
                 </span>
               </div>
-              <div className="h-[30px] rounded-lg bg-page">
+              <div className="h-[30px] rounded-lg bg-inset">
                 <div
                   data-testid="funnel-bar"
                   className="h-[30px] rounded-lg"

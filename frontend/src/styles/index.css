@@ -1,26 +1,135 @@
 @import 'tailwindcss';
 
-@theme {
+/* Every color in the app. `static` keeps the ones only JavaScript refers to. */
+@theme static {
   --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --color-ink: #073b4c;
+  /* Brand */
   --color-mist: #cdd8db;
-  --color-page: #f0f4f5;
   --color-sea: #06d6a0;
   --color-marigold: #ffc145;
   --color-coral: #f78c6b;
   --color-cerulean: #118ab2;
   --color-raspberry: #ef476f;
+
+  /* Surfaces */
+  --color-page: #f0f4f5;
+  --color-panel: #fff;
+  --color-inset: #f0f4f5;
+  --color-track: #e3eaec;
+  --color-grid: #e3eaec;
+  --color-scrim: #073b4c;
+  --color-cursor: rgba(7, 59, 76, 0.05);
+  --color-invalid: rgba(239, 71, 111, 0.12);
+  --color-cursor-line: #ccc; /* the chart library's own, made a token so dark can change it */
+
+  /* Text */
+  --color-ink: #073b4c;
+  --color-on-fill: #073b4c; /* on solid Sea Green, Marigold and Coral */
+  --color-on-strong: #fff; /* on solid Cerulean and Raspberry */
+  --color-link: #118ab2;
   --color-sea-text: #04806a;
   --color-marigold-text: #8a5f00;
-  --color-track: #e3eaec;
+  --color-placeholder: color-mix(in oklab, var(--color-ink) 50%, transparent);
+
+  /* Pipeline stages: fill, text on the fill, and board column tint */
+  --color-stage-new: var(--color-sea);
+  --color-stage-new-text: var(--color-on-fill);
+  --color-stage-new-tint: rgba(6, 214, 160, 0.16);
+  --color-stage-qualified: var(--color-marigold);
+  --color-stage-qualified-text: var(--color-on-fill);
+  --color-stage-qualified-tint: rgba(255, 193, 69, 0.22);
+  --color-stage-proposal: var(--color-coral);
+  --color-stage-proposal-text: var(--color-on-fill);
+  --color-stage-proposal-tint: rgba(247, 140, 107, 0.2);
+  --color-stage-negotiation: var(--color-cerulean);
+  --color-stage-negotiation-text: var(--color-on-strong);
+  --color-stage-negotiation-tint: rgba(17, 138, 178, 0.15);
+  --color-stage-won: #073b4c;
+  --color-stage-won-text: #fff;
+  --color-stage-won-tint: rgba(7, 59, 76, 0.12);
+  --color-stage-lost: var(--color-mist);
+  --color-stage-lost-text: #073b4c;
+  --color-stage-lost-tint: rgba(205, 216, 219, 0.55);
+
+  /* Contact status badges */
+  --color-status-lead: rgba(255, 193, 69, 0.4);
+  --color-status-qualified: rgba(17, 138, 178, 0.2);
+  --color-status-customer: rgba(6, 214, 160, 0.3);
+
+  /* Activity icons */
+  --color-activity-note: rgba(247, 140, 107, 0.3);
+  --color-activity-call: rgba(6, 214, 160, 0.25);
+  --color-activity-email: rgba(17, 138, 178, 0.18);
+  --color-activity-stage: rgba(255, 193, 69, 0.4);
+
+  /* Shadow colors */
+  --color-shadow-drawer: rgba(7, 59, 76, 0.2);
+  --color-shadow-dialog: rgba(7, 59, 76, 0.3);
+  --color-shadow-menu: rgba(7, 59, 76, 0.2);
+  --color-shadow-tooltip: rgba(7, 59, 76, 0.18);
+  --color-shadow-drag: rgba(7, 59, 76, 0.22);
+
+  /* How far a timeline entry's details are faded. */
+  --fade-meta: 0.7;
 
   --radius-panel: 12px;
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --fade-meta: 0.85; /* a link faded to 0.7 on black is under 4.5:1 */
+
+    --color-page: #04232e;
+    --color-panel: #000;
+    --color-inset: #0b3444;
+    --color-track: #15465a;
+    --color-grid: #17333d;
+    --color-cursor: rgba(205, 216, 219, 0.08);
+    --color-cursor-line: var(--color-grid);
+
+    --color-ink: var(--color-mist);
+    --color-link: #3fb0d6;
+    --color-sea-text: var(--color-sea);
+    --color-marigold-text: var(--color-marigold);
+    /* Half-strength Sea Mist is too faint on black. */
+    --color-placeholder: color-mix(in srgb, var(--color-ink) 70%, transparent);
+
+    --color-stage-won: var(--color-mist);
+    --color-stage-won-text: #073b4c;
+    --color-stage-lost: #5b737b;
+    --color-stage-lost-text: #fff;
+
+    /* Tints are laid over black, so a column or badge looks the same on the page as on a panel. */
+    --color-stage-new-tint: color-mix(in srgb, var(--color-stage-new) 16%, #000);
+    --color-stage-qualified-tint: color-mix(in srgb, var(--color-stage-qualified) 22%, #000);
+    --color-stage-proposal-tint: color-mix(in srgb, var(--color-stage-proposal) 20%, #000);
+    --color-stage-negotiation-tint: color-mix(in srgb, var(--color-stage-negotiation) 15%, #000);
+    --color-stage-won-tint: color-mix(in srgb, var(--color-stage-won) 12%, #000);
+    --color-stage-lost-tint: color-mix(in srgb, var(--color-stage-lost) 55%, #000);
+
+    --color-status-lead: color-mix(in srgb, var(--color-marigold) 40%, #000);
+    --color-status-qualified: color-mix(in srgb, var(--color-cerulean) 20%, #000);
+    --color-status-customer: color-mix(in srgb, var(--color-sea) 30%, #000);
+
+    --color-activity-note: color-mix(in srgb, var(--color-coral) 30%, #000);
+    --color-activity-call: color-mix(in srgb, var(--color-sea) 25%, #000);
+    --color-activity-email: color-mix(in srgb, var(--color-cerulean) 18%, #000);
+    --color-activity-stage: color-mix(in srgb, var(--color-marigold) 40%, #000);
+
+    /* A dark shadow can't be seen on black, so these are faint Sea Mist. */
+    --color-shadow-drawer: rgba(205, 216, 219, 0.14);
+    --color-shadow-dialog: rgba(205, 216, 219, 0.16);
+    --color-shadow-menu: rgba(205, 216, 219, 0.18);
+    --color-shadow-tooltip: rgba(205, 216, 219, 0.18);
+    --color-shadow-drag: rgba(205, 216, 219, 0.22);
+  }
   html,
   body,
   #root {
@@ -39,7 +148,7 @@
     text-decoration: none;
   }
   :focus-visible {
-    outline: 2px solid var(--color-cerulean);
+    outline: 2px solid var(--color-link);
     outline-offset: 2px;
   }
   input,
@@ -52,11 +161,14 @@
   button {
     cursor: pointer;
   }
+  ::placeholder {
+    color: var(--color-placeholder);
+  }
 }
 
 @layer components {
   .panel {
-    background: #fff;
+    background: var(--color-panel);
     border-radius: var(--radius-panel);
     padding: 20px;
     min-width: 0;
@@ -73,13 +185,13 @@
   }
   .btn-primary {
     background: var(--color-sea);
-    color: var(--color-ink);
+    color: var(--color-on-fill);
   }
   .btn-primary:hover {
     filter: brightness(0.96);
   }
   .btn-secondary {
-    background: var(--color-page);
+    background: var(--color-inset);
     color: var(--color-ink);
   }
   .btn-secondary:hover {
@@ -87,7 +199,7 @@
   }
   .btn-danger {
     background: var(--color-raspberry);
-    color: #fff;
+    color: var(--color-on-strong);
     font-weight: 700;
   }
   .btn:disabled {
@@ -96,17 +208,17 @@
   }
   .field {
     width: 100%;
-    background: var(--color-page);
+    background: var(--color-inset);
     border: 0;
     border-radius: 8px;
     padding: 9px 12px;
   }
   .field:focus-visible {
-    outline: 2px solid var(--color-cerulean);
+    outline: 2px solid var(--color-link);
     outline-offset: 0;
   }
   .field[aria-invalid='true'] {
-    background: rgb(239 71 111 / 0.12);
+    background: var(--color-invalid);
   }
   .label {
     display: block;
