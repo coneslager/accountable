@@ -25,6 +25,8 @@ Then open http://127.0.0.1:5173. The first start creates `backend/data/accountab
 
 `npm install` also installs a git pre-commit hook (lefthook) that formats the staged files and runs lint, types and gitleaks. Claude Code has two hooks of its own: `npm run check:quick` when it finishes a turn, and a block on editing `.env`.
 
+At Deploy, after the review fixes and before the merge, `docs/IMPROVE.md` is followed to improve the harness (AGENTS.md).
+
 Run one suite with `npm test backend`, `npm test frontend` or `npm test end-to-end`.
 
 The sample data uses dates relative to today, so late deals and overdue follow-ups are there every time. `ACCOUNTABLE_DB` sets the database file and `ACCOUNTABLE_TODAY` (a `YYYY-MM-DD` date) fixes the date. The tests use both.

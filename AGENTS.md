@@ -18,3 +18,7 @@ Update `docs/spec.md` when a change alters what the product does or how it is bu
 Run `npm run check` before calling any piece of work done. It runs Prettier, ESLint, ruff, `tsc`, ty, gitleaks and `npm test`, goes on after a failure, and exits non-zero if anything fails. Fix what it finds without weakening or suppressing a rule; if a rule doesn't suit the project, ask first. `npm run format` fixes formatting. `npm run check:quick` is the same without the end-to-end tests, for use while working.
 
 `npm test` runs every suite (pytest, Vitest and the Playwright end-to-end tests, all three even if one fails) and exits non-zero if any test fails or unit test coverage is under 80%. The end-to-end tests need Google Chrome and start the app themselves, so nothing else has to be running.
+
+## Deploy
+
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
