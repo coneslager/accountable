@@ -27,7 +27,7 @@ There are four kinds of record:
 - **Deal**: a potential sale. Name, organization (required), main contact (optional), stage (New, Qualified, Proposal, Negotiation, Won or Lost), value in US dollars, probability of close, and expected or actual close date. The usual probabilities are New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100% and Lost 0%.
 - **Activity**: something that happened, or needs to happen, with a contact or a deal. A note, call, email or stage change, with a description, when it happened, and optionally a follow-up date and whether that is done.
 
-It does not have: sign-in, user accounts or several users; a dark mode or a phone layout; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; a way to change the pipeline stages; importing or exporting data.
+It does not have: sign-in, user accounts or several users; a phone layout; following the device's own dark mode setting; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; a way to change the pipeline stages; importing or exporting data.
 
 ## Judgement calls
 
@@ -41,9 +41,9 @@ Choices that aren't obvious, with their reasons. Code and tests refer to them by
 
 **Concern 5. Deleting an organization can change past results.** Its deals go with it, so won revenue in earlier months drops. The delete prompt names the won deals and their value.
 
-**Concern 6. Two brand colors have weak contrast.** White on Raspberry (about 3.7:1) and white on Cerulean (about 4:1) are under the 4.5:1 that small text needs. They're used for badges and buttons in bold, and smaller text on Raspberry tints is Midnight. Sea Green and Marigold are too bright for text on white, so they appear as fills with Midnight text, or as darker shades for text (Sea Green `#04806A`, Marigold `#8A5F00`).
+**Concern 6. Some brand colors have weak contrast.** White on Raspberry (about 3.7:1) and white on Cerulean (about 4:1) are under the 4.5:1 that small text needs. They're used for badges and buttons in bold, and smaller text on Raspberry tints is Midnight. Sea Green and Marigold are too bright for text on white, so they appear as fills with Midnight text, or as darker shades for text (Sea Green `#04806A`, Marigold `#8A5F00`). In dark mode Sea Green and Marigold are light enough to be text as they are, and Cerulean text is lightened to `#3FB0D6`, because `#118AB2` is only about 4.1:1 on the dark page. White on solid Raspberry and Cerulean is the same in both modes.
 
-**Concern 7. Six stages, five brand colors.** The first four stages take the first four brand colors in order, Won gets Midnight and Lost gets Sea Mist. Raspberry is kept for "late" and destructive actions so it keeps its meaning.
+**Concern 7. Six stages, five brand colors.** The first four stages take the first four brand colors in order, Won gets Midnight and Lost gets Sea Mist. Raspberry is kept for "late" and destructive actions so it keeps its meaning. Midnight barely shows on black, so in dark mode Won is Sea Mist and Lost a dimmer grey-teal.
 
 **Concern 8. Fonts are bundled.** The brand fonts come from `@fontsource` packages, not Google Fonts, so the app works offline.
 
@@ -55,6 +55,8 @@ Choices that aren't obvious, with their reasons. Code and tests refer to them by
 
 **Concern 12. Money is stored in whole cents** and always shows its currency: `US$12,500`, with no decimals from `US$1,000` up, two below it, and `US$0` for nothing. Chart axes use short labels such as `US$12.5k`, and tooltips show the full figure.
 
+**Concern 13. The mode belongs to the browser.** The choice between light and dark is kept in the browser's `localStorage`, not on the server, so R3 does not apply to it. Another browser starts in light mode, as does one that can't store the choice. The device's own setting is ignored.
+
 ## Requirements
 
 Numbered so code, tests and the status file can refer to them.
@@ -64,7 +66,7 @@ Numbered so code, tests and the status file can refer to them.
 - R1. One command, `npm run dev`, starts the API and the web app. It works on Mac, Linux and Windows and needs no internet. If a port is busy, a message names it.
 - R2. The first start creates the SQLite database and fills it with sample data. `npm run seed` resets it to the sample data. Tests use their own database.
 - R3. Every change is saved on the server straight away and is there after a refresh or restart.
-- R4. Light mode, laptop and desktop widths (1280px and up is the target, 1024px must work). No sign-in.
+- R4. Light mode by default, with a dark mode (R70 to R73). Laptop and desktop widths (1280px and up is the target, 1024px must work). No sign-in.
 - R5. Every delete opens a confirmation that names the record and counts what else goes with it (see Deleting). Until the counts have loaded, and if they can't be loaded, Delete is disabled.
 - R6. Empty states: an empty table or list says what's missing, and the add action is on it or beside it. A search with no results says there are no matches.
 - R7. Failed saves show a message and keep the form open with what was typed. A failed "Mark done" shows a message.
@@ -119,6 +121,13 @@ Numbered so code, tests and the status file can refer to them.
 - R66. A deal counts as won or lost in the month of its close date. Moving a deal to Won or Lost sets the close date to today, unless another date is entered with the change. Figures match the data and update after any change, with no refresh.
 - R67. Reopening a Won or Lost deal puts back the close date it had before it was closed, unless another date is entered with the change. A deal with no saved date keeps its close date. That is so for a deal created already Won or Lost, and for the sample deals.
 
+### Dark mode
+
+- R70. Every page has a "Dark mode" switch at the bottom of the sidebar. It changes the mode at once, without a reload, and works by mouse and by keyboard.
+- R71. The app starts in light mode and remembers the choice (Concern 13). A reload in dark mode shows no flash of light.
+- R72. Everything follows the mode: pages, the sidebar, tables, cards, drawers, dialogs, menus, forms and their controls (date pickers and scrollbars included), charts and their tooltips, badges, messages, empty states, errors and loading skeletons.
+- R73. Text in dark mode has a contrast of at least 4.5:1, with the same exception as light mode (Concern 6). Light mode looks as it would without dark mode, apart from the switch.
+
 ### Deleting
 
 | Delete | Also deleted | Kept, changed |
@@ -157,9 +166,9 @@ accountable/
       api/              typed fetch client, TanStack Query hooks, optimistic move
       components/       DataTable, Drawer, ConfirmDialog, Timeline, badges, Money
       forms/            the four forms and their Zod schemas
-      lib/              money, dates, stages, board totals, delete wording
+      lib/              money, dates, stages, board totals, delete wording, light or dark mode
       pages/            Dashboard, Organizations, Contacts, Deals, Pipeline, detail pages
-      styles/           brand tokens
+      styles/           brand tokens for both modes
     tests/              Vitest
   e2e/                  Playwright Test
 ```
@@ -235,7 +244,7 @@ Searching and sorting happen in the browser. The list endpoints return everythin
 
 ### Frontend
 
-- **Shell**: a white left sidebar, 232px wide, with the Accountable name and the five sections, each with an icon. The current section has a light Sea Green background and bold text. The content area is on the `#F0F4F5` background. An unknown address goes to the dashboard.
+- **Shell**: a left sidebar, 232px wide and the color of a panel, with the Accountable name, the five sections, each with an icon, and the "Dark mode" switch at the bottom. The current section has a light Sea Green background and bold text. The content area is on the page background. An unknown address goes to the dashboard.
 - **Tables**: one `DataTable` component gives search (every word typed must match), click-to-sort headings with an arrow, and a row menu with Edit and Delete. Tables start sorted by name. Clicking a row opens the record. A button above the table adds one.
 - **Forms**: open in a right-hand drawer, so the page stays visible. Escape, the close button, Cancel or a click outside closes it. Fields are checked on leaving them and again on save.
 - **Detail pages**: a summary panel on the left, linked records and the timeline on the right.
@@ -249,7 +258,8 @@ Searching and sorting happen in the browser. The list endpoints return everythin
 The brand skill (`.claude/skills/brand`) takes priority over any general design guidance. The layout follows the mockup `docs/mockups/mockup-d-combined.html` (screenshots beside it). The mockup's sample figures and wording are placeholders, and where it differs from this spec, this spec rules.
 
 - **Fonts**: Instrument Sans for headings and body. Instrument Serif only for one short accent line, the dashboard greeting. JetBrains Mono for figures, dates and the stage probability.
-- **Surfaces**: page `#F0F4F5`, panels and cards white, rounded (12px panels, 8px to 10px cards and inputs), no outlines, a soft shadow on cards being dragged. No one-sided borders and no hairline at the top of the page.
+- **Color tokens**: every color is a token in `styles/`, with a light and a dark value. Components and charts use the tokens and never their own color values or per-mode overrides. Dark mode swaps the values.
+- **Surfaces**: page `#F0F4F5`, panels and cards white (dark values are under Dark mode below), rounded (12px panels, 8px to 10px cards and inputs), no outlines, a soft shadow on cards being dragged. No one-sided borders and no hairline at the top of the page.
 - **Ink**: Midnight `#073B4C` for text and icons.
 - **Actions**: the primary button is Sea Green with Midnight text. Destructive confirm buttons are Raspberry with white bold text. Links and focus rings are Cerulean.
 - **Stage colors**: New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, Won Midnight, Lost Sea Mist. Won and Negotiation take white text. The same colors are used on badges, board columns and funnel bars.
@@ -257,6 +267,21 @@ The brand skill (`.claude/skills/brand`) takes priority over any general design 
 - **Charts**: won is Sea Green and lost is Coral. Gridlines are light grey and thin. No gradients, except a faint fill under the line chart.
 - **Late and overdue**: Midnight text on a light Raspberry tint, with the word "Late" or "Overdue", so color isn't the only signal. Badges also have a Raspberry dot, and overdue follow-ups on the dashboard a Raspberry-tinted checkbox.
 - **Board columns**: each column is tinted with its stage color (12 to 22% strength, Lost 55%). Cards are white. A card being dragged lifts with a shadow and a slight tilt. The bar above the board uses the solid stage colors.
+- **Dark mode**: follows the brand skill. Anything not listed here is the same as in light mode.
+
+| Use | Light | Dark |
+| --- | --- | --- |
+| Page | `#F0F4F5` | `#04232E` |
+| Panels, cards, sidebar, drawers, dialogs, menus, tooltips | white | black `#000000` |
+| Fields, secondary buttons, hover, skeletons, funnel track, table stripes | the light values in use today | shades of `#0B3444` |
+| Ink (text and icons) | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| Links and focus rings | Cerulean `#118AB2` | `#3FB0D6` |
+| Sea Green and Marigold text | `#04806A`, `#8A5F00` | `#06D6A0`, `#FFC145` |
+| Won stage, with its text | Midnight, white | Sea Mist, Midnight |
+| Lost stage, with its text | Sea Mist, Midnight | `#5B737B`, white |
+| Gridlines | `#E3EAEC` | `#17333D` |
+
+  Text on a solid Sea Green, Marigold or Coral fill stays Midnight in both modes. Text on a tint (status badges, late badges, messages, column headers) is the mode's ink. Board column and badge tints are the mode's stage and status colors laid over black. Behind a drawer or dialog the page is veiled in Midnight. A dark shadow can't be seen on black, so dialogs, drawers, menus, tooltips and a dragged card cast a faint Sea Mist one.
 - **Wording**: plain business English and short labels, such as "Add deal", "Log activity", "Mark done". No exclamation marks. The empty state for deals reads "No deals yet. Add one to start your pipeline."
 
 ### Screens
@@ -305,6 +330,6 @@ The suites:
 
 - **pytest** (`backend/tests/`): stage and probability rules, moves, every delete rule and its counts, activity rules, dashboard figures against known data, the sample data.
 - **Vitest** (`frontend/tests/`): money and date formatting, the late rule, board totals after a move, table sort and search, pages, forms and dialogs.
-- **Playwright** (`e2e/`, installed Chrome): each section and action end to end against a throwaway database with a fixed date. Each test fails on any console error.
+- **Playwright** (`e2e/`, installed Chrome): each section and action, and the dark mode switch with its memory across a reload, end to end against a throwaway database with a fixed date. Each test fails on any console error.
 
-Passing tests isn't enough for a screen change: someone also checks the screens by eye in a real browser.
+Passing tests isn't enough for a screen change: someone also checks the screens by eye in a real browser, in both modes.
