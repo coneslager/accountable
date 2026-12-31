@@ -123,7 +123,7 @@ Numbered so code, tests and the status file can refer to them.
 
 ### Dark mode
 
-- R70. Every page has a "Dark mode" switch at the bottom of the sidebar. It changes the mode at once, without a reload, and works by mouse and by keyboard.
+- R70. Every page has a "Dark mode" switch at the top right, above the date. It changes the mode at once, without a reload, and works by mouse and by keyboard.
 - R71. The app starts in light mode and remembers the choice (Concern 13). A reload in dark mode shows no flash of light.
 - R72. Everything follows the mode: pages, the sidebar, tables, cards, drawers, dialogs, menus, forms and their controls (date pickers and scrollbars included), charts and their tooltips, badges, messages, empty states, errors and loading skeletons.
 - R73. Text in dark mode has a contrast of at least 4.5:1, with the same exception as light mode (Concern 6). Light mode looks as it would without dark mode, apart from the switch.
@@ -244,7 +244,7 @@ Searching and sorting happen in the browser. The list endpoints return everythin
 
 ### Frontend
 
-- **Shell**: a left sidebar, 232px wide and the color of a panel, with the Accountable name, the five sections, each with an icon, and the "Dark mode" switch at the bottom. The current section has a light Sea Green background and bold text. The content area is on the page background. An unknown address goes to the dashboard.
+- **Shell**: a left sidebar, 232px wide and the color of a panel, with the Accountable name, and the five sections, each with an icon. The current section has a light Sea Green background and bold text. The content area is on the page background, with the "Dark mode" switch in its top margin at the right. The switch is there while the app loads and when it can't reach the server, too. An unknown address goes to the dashboard.
 - **Tables**: one `DataTable` component gives search (every word typed must match), click-to-sort headings with an arrow, and a row menu with Edit and Delete. Tables start sorted by name. Clicking a row opens the record. A button above the table adds one.
 - **Forms**: open in a right-hand drawer, so the page stays visible. Escape, the close button, Cancel or a click outside closes it. Fields are checked on leaving them and again on save.
 - **Detail pages**: a summary panel on the left, linked records and the timeline on the right.
@@ -281,7 +281,7 @@ The brand skill (`.claude/skills/brand`) takes priority over any general design 
 | Lost stage, with its text | Sea Mist, Midnight | `#5B737B`, white |
 | Gridlines | `#E3EAEC` | `#17333D` |
 
-  Text on a solid Sea Green, Marigold or Coral fill stays Midnight in both modes. Text on a tint (status badges, late badges, messages, column headers) is the mode's ink. Board column and badge tints are the mode's stage and status colors laid over black. Behind a drawer or dialog the page is veiled in Midnight. A dark shadow can't be seen on black, so dialogs, drawers, menus, tooltips and a dragged card cast a faint Sea Mist one. To stay readable on black, placeholder text and the faded details under timeline entries are a little stronger than in light mode. The charts' hover line takes the gridline color.
+  Text on a solid Sea Green, Marigold or Coral fill stays Midnight in both modes. Text on a tint (status badges, late badges, messages, column headers) is the mode's ink. Board column, badge and activity icon tints are the mode's stage, status and activity colors laid over black. The bar chart's hover fill is a faint Sea Mist. Behind a drawer or dialog the page is veiled in Midnight. A dark shadow can't be seen on black, so dialogs, drawers, menus, tooltips and a dragged card cast a faint Sea Mist one. To stay readable on black, placeholder text and the faded details under timeline entries are a little stronger than in light mode. The charts' hover line takes the gridline color.
 - **Wording**: plain business English and short labels, such as "Add deal", "Log activity", "Mark done". No exclamation marks. The empty state for deals reads "No deals yet. Add one to start your pipeline."
 
 ### Screens

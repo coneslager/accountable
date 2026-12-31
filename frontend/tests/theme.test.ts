@@ -1,13 +1,14 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { createElement } from 'react'
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
-import { Sidebar } from '../src/components/Layout'
-import { readTheme, setTheme, THEME_KEY } from '../src/lib/theme'
+import { ThemeSwitch } from '../src/components/ThemeSwitch'
+import { setTheme, THEME_KEY } from '../src/lib/theme'
 
 const mode = () => document.documentElement.getAttribute('data-theme')
 const renderSwitch = () => {
-  render(createElement(MemoryRouter, null, createElement(Sidebar)))
+  render(createElement(ThemeSwitch))
   return screen.getByRole('switch', { name: 'Dark mode' })
 }
 
@@ -17,14 +18,20 @@ beforeEach(() => {
 })
 afterEach(() => vi.restoreAllMocks())
 
+// The script in index.html is what reads the stored choice, before anything is drawn.
+const html = readFileSync(path.resolve(import.meta.dirname, '../index.html'), 'utf8')
+const firstPaint = new Function(html.match(/<script>([\s\S]*?)<\/script>/)![1])
+
 describe('the remembered mode', () => {
   it('is light with nothing stored', () => {
-    expect(readTheme()).toBe('light')
+    firstPaint()
+    expect(mode()).toBeNull()
   })
 
   it('is light with an unknown value stored', () => {
     localStorage.setItem(THEME_KEY, 'purple')
-    expect(readTheme()).toBe('light')
+    firstPaint()
+    expect(mode()).toBeNull()
   })
 
   it('is set on the page and stored for dark, and both are undone for light', () => {
@@ -38,7 +45,8 @@ describe('the remembered mode', () => {
 
   it('reads a stored dark back', () => {
     localStorage.setItem(THEME_KEY, 'dark')
-    expect(readTheme()).toBe('dark')
+    firstPaint()
+    expect(mode()).toBe('dark')
     expect(renderSwitch()).toBeChecked()
   })
 })
@@ -66,12 +74,17 @@ describe('the Dark mode switch', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked)
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked)
     vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(blocked)
+    firstPaint()
     const toggle = renderSwitch()
     expect(toggle).not.toBeChecked()
     await userEvent.setup().click(toggle)
     expect(toggle).toBeChecked()
     expect(mode()).toBe('dark')
-    await userEvent.setup().click(toggle)
+    // A second switch, as when the app finishes loading, still shows the mode the page is in.
+    cleanup()
+    const again = renderSwitch()
+    expect(again).toBeChecked()
+    await userEvent.setup().click(again)
     expect(mode()).toBeNull()
   })
 })

@@ -21,6 +21,7 @@ Builds R70 to R73 and the "Dark mode" table in `docs/spec.md`.
 
 - Stages get a fill, a text and a tint token each. Status badges, activity icons and shadows (drawer, dialog, menu, tooltip, dragged card) get tokens too. Tints keep today's `rgba` values in light. In dark they are mixed with black (`color-mix`), because a see-through tint on the board would otherwise sit on the teal page.
 - The choice is stored under one `localStorage` key, read by a few lines of script in `index.html` before anything is drawn.
+- The "Dark mode" switch is at the top right of every page, in the top margin of the content area, so nothing else moves. It scrolls away with the page. It was first planned for the bottom of the sidebar, and was moved during the build.
 - No new dependencies and no backend change.
 
 ## Files that change
@@ -33,7 +34,9 @@ All under `frontend/` unless shown otherwise.
 | `src/main.tsx` | drop the stylesheet import, now linked from `index.html` |
 | `src/styles/index.css` | the tokens, their dark values, `color-scheme`, and `.panel`, `.btn-*`, `.field` moved onto them |
 | `src/lib/theme.ts` (new) | read, set and remember the mode, and a hook for the switch |
-| `src/components/Layout.tsx` | the "Dark mode" switch at the bottom of the sidebar, and sidebar colors |
+| `src/components/ThemeSwitch.tsx` (new) | the "Dark mode" switch |
+| `src/components/Layout.tsx` | the switch at the top right of the content area, and sidebar colors |
+| `src/App.tsx` | the switch on the loading and "can't reach the server" screens |
 | `src/lib/stages.ts` | stage and status colors become `var(--color-…)` references |
 | `src/components/Badges.tsx` | check the tints and ink |
 | `src/components/DataTable.tsx` | menu, search field, row stripes, hover |
@@ -58,7 +61,7 @@ Each phase ends with `npm run check:quick` passing.
 
 **Phase 2. Tokens, light only.** Add the tokens with their light values and move every component onto them. Declare them with `@theme static`, so Tailwind keeps the ones only JavaScript refers to. Compare with the baseline: nothing should differ. Add the "no colors outside `styles/`" test.
 
-**Phase 3. Switch and memory.** Add `theme.ts`, the script and stylesheet link in `index.html`, and the sidebar switch. The switch sits in a sticky, screen-high part of the sidebar, so it stays in view on long pages. Check that a reload in dark mode shows no light frame under `npm run dev`. Add the unit tests for the mode.
+**Phase 3. Switch and memory.** Add `theme.ts`, the script and stylesheet link in `index.html`, and the switch at the top right, including on the loading and "can't reach the server" screens. Check that a reload in dark mode shows no light frame under `npm run dev`. Add the unit tests for the mode.
 
 **Phase 4. Dark values.** Add the dark block to `index.css`. Then check each screen from the phase 1 list by eye in dark mode, plus loading, error and save-failure messages, date pickers, selects and scrollbars. Add the contrast test.
 
@@ -100,7 +103,7 @@ Each phase ends with `npm run check:quick` passing.
 ### End-to-end tests (Playwright, `e2e/theme.spec.ts`)
 
 - **Toggle and memory**: the app starts light. The switch turns it dark without a reload. After a reload it is still dark. Switching back and reloading gives light.
-- **Every page**: the switch is on all five sections and the three detail pages, and the mode carries between them.
+- **Every page**: the switch is at the top right of all five sections and the three detail pages, and on the loading and error screens, and the mode carries between them.
 - **No flash**: in dark mode, reload with the app's script held back. The page is already `#04232E`.
 - **Surfaces follow**: in dark, check the computed colors of the sidebar, a card, a drawer, a delete dialog, a row menu, a chart axis and tooltip, a board column and an error message.
 - **Contrast**: on each page in dark mode, every visible text reaches 4.5:1 against what is behind it, apart from the Concern 6 pairs.

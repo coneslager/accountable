@@ -5,13 +5,9 @@ export type Theme = 'light' | 'dark'
 /** Also read by the script in index.html, which sets the mode before anything is drawn. */
 export const THEME_KEY = 'accountable-theme'
 
-/** The remembered mode. Light if nothing usable is stored. */
-export function readTheme(): Theme {
-  try {
-    return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'
-  } catch {
-    return 'light'
-  }
+/** The mode the page is in. */
+function currentTheme(): Theme {
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 }
 
 export function setTheme(theme: Theme) {
@@ -26,7 +22,7 @@ export function setTheme(theme: Theme) {
 }
 
 export function useTheme(): [Theme, (theme: Theme) => void] {
-  const [theme, setState] = useState(readTheme)
+  const [theme, setState] = useState(currentTheme)
   const change = (next: Theme) => {
     setTheme(next)
     setState(next)

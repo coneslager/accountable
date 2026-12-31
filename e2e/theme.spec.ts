@@ -54,12 +54,26 @@ function lowContrast(root: Locator) {
     const exceptions = ['17,138,178', '239,71,111']
     const found: string[] = []
     let checked = 0
+    // What an element shows: its own text, or for a form control its value, choice or placeholder.
+    const shown = (el: Element): { text: string; placeholder?: boolean } => {
+      if (el instanceof HTMLSelectElement) return { text: el.selectedOptions[0]?.text ?? '' }
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+        if (['checkbox', 'radio', 'hidden'].includes(el.type)) return { text: '' }
+        if (el.value) return { text: el.value }
+        // An empty date field still shows its day, month and year boxes.
+        if (el.type === 'date') return { text: 'empty date' }
+        return { text: el.placeholder, placeholder: true }
+      }
+      const own = [...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE)
+      return {
+        text: own
+          .map((n) => n.textContent!.trim())
+          .join(' ')
+          .trim(),
+      }
+    }
     for (const el of [top, ...top.querySelectorAll('*')]) {
-      const text = [...el.childNodes]
-        .filter((n) => n.nodeType === Node.TEXT_NODE)
-        .map((n) => n.textContent!.trim())
-        .join(' ')
-        .trim()
+      const { text, placeholder } = shown(el)
       if (!text || el.closest('.sr-only, option, style, script, title, :disabled')) continue
       const box = el.getBoundingClientRect()
       if (!box.width || !box.height || getComputedStyle(el).visibility === 'hidden') continue
@@ -75,7 +89,7 @@ function lowContrast(root: Locator) {
         back = over(back, bg.slice(0, 3), bg[3] * opacity)
         if (bg[3] === 1) solid = bg.slice(0, 3).join()
       }
-      const cs = getComputedStyle(el)
+      const cs = getComputedStyle(el, placeholder ? '::placeholder' : null)
       const fg = rgba(el instanceof SVGElement ? cs.fill : cs.color)
       if (exceptions.includes(solid) && fg.slice(0, 3).join() === '255,255,255') continue
       const [hi, lo] = [lum(over(back, fg.slice(0, 3), fg[3] * opacity)), lum(back)].sort((a, b) => b - a)
@@ -110,7 +124,7 @@ test('starts light, the switch turns it dark, and the choice is remembered', asy
   await expect(body(page)).toHaveCSS('background-color', PAGE_LIGHT)
 })
 
-test('every page has the switch in view, and the mode carries between them', async ({ page, request }) => {
+test('every page has the switch at the top right, and the mode carries between them', async ({ page, request }) => {
   const urls = await allPages(request)
   await open(page, urls[0])
   await toggle(page).press('Enter')
@@ -118,8 +132,9 @@ test('every page has the switch in view, and the mode carries between them', asy
     await open(page, url)
     await expect(toggle(page)).toBeChecked()
     await expect(body(page)).toHaveCSS('background-color', PAGE_DARK)
-    await page.mouse.wheel(0, 5000)
-    await expect(toggle(page)).toBeInViewport()
+    const box = (await toggle(page).boundingBox())!
+    expect(box.y, url).toBeLessThan(30)
+    expect(box.x + box.width, url).toBeGreaterThan(1200)
   }
 })
 
@@ -189,6 +204,24 @@ test('surfaces follow the mode', async ({ page, consoleErrors }) => {
   await expect(error).toHaveCSS('color', MIST)
   expect(await lowContrast(error)).toEqual([])
   consoleErrors.length = 0 // the failed request is the point of this last step
+})
+
+test('the loading and error screens have the switch too', async ({ page, consoleErrors }) => {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/api/meta', async (route) => {
+    await held
+    await route.fulfill({ status: 500, json: { detail: 'It broke.' } })
+  })
+  await page.goto('/dashboard')
+  await expect(page.getByRole('status', { name: 'Loading' })).toBeVisible()
+  await toggle(page).click()
+  await expect(body(page)).toHaveCSS('background-color', PAGE_DARK)
+  release()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(toggle(page)).toBeChecked()
+  expect(await lowContrast(body(page))).toEqual([])
+  consoleErrors.length = 0 // the failed request is the point of this test
 })
 
 test('text on every page reaches 4.5:1 in dark mode', async ({ page, request }) => {

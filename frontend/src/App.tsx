@@ -4,6 +4,7 @@ import { useMeta, useRefreshAll } from './api/hooks'
 import { Layout } from './components/Layout'
 import { MetaProvider } from './components/MetaContext'
 import { ErrorPanel, LoadingPanel } from './components/states'
+import { ThemeSwitch } from './components/ThemeSwitch'
 import { Contacts } from './pages/Contacts'
 import { Dashboard } from './pages/Dashboard'
 import { Deals } from './pages/Deals'
@@ -22,19 +23,20 @@ export default function App() {
     seen.current = today
   }, [today, refresh])
   // A failed background check must not replace a working screen (and any open form).
-  if (meta.isError && !meta.data)
-    return (
-      <div className="mx-auto max-w-lg p-10">
-        <ErrorPanel
-          message={meta.error instanceof Error ? meta.error.message : 'Try again.'}
-          onRetry={() => meta.refetch()}
-        />
-      </div>
-    )
   if (!meta.data)
     return (
-      <div className="mx-auto max-w-lg p-10">
-        <LoadingPanel rows={3} />
+      <div className="relative min-h-screen">
+        <ThemeSwitch />
+        <div className="mx-auto max-w-lg p-10">
+          {meta.isError ? (
+            <ErrorPanel
+              message={meta.error instanceof Error ? meta.error.message : 'Try again.'}
+              onRetry={() => meta.refetch()}
+            />
+          ) : (
+            <LoadingPanel rows={3} />
+          )}
+        </div>
       </div>
     )
   return (
