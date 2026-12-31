@@ -123,7 +123,7 @@ Numbered so code, tests and the status file can refer to them.
 
 ### Dark mode
 
-- R70. Every page has a "Dark mode" switch at the top right, above the date. It changes the mode at once, without a reload, and works by mouse and by keyboard.
+- R70. Every page has a "Dark mode" switch at the top right. It changes the mode at once, without a reload, and works by mouse and by keyboard.
 - R71. The app starts in light mode and remembers the choice (Concern 13). A reload in dark mode shows no flash of light.
 - R72. Everything follows the mode: pages, the sidebar, tables, cards, drawers, dialogs, menus, forms and their controls (date pickers and scrollbars included), charts and their tooltips, badges, messages, empty states, errors and loading skeletons.
 - R73. Text in dark mode has a contrast of at least 4.5:1, with the same exception as light mode (Concern 6). Light mode looks as it would without dark mode, apart from the switch.

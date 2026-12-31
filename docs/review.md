@@ -17,4 +17,4 @@ An Important finding must be fixed before the change merges. A finding is Import
 
 ## Nits
 
-A nit is a small point, such as style or naming, that doesn't block the merge. Report at most five per review.
+A nit is a small point, such as naming or wording, that doesn't block the merge. Report at most five per review. Leave out style: Prettier, ESLint and ruff cover it.

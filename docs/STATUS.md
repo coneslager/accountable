@@ -36,13 +36,13 @@ The sample data uses dates relative to today, so late deals and overdue follow-u
 - **Backend** (`backend/app`): FastAPI and SQLAlchemy Core over SQLite. Every endpoint in the spec's API table, the stage-change rule, positions, the delete rules with their impact counts, the dashboard figures, and the seed.
 - **Frontend** (`frontend/src`): React, Vite, Tailwind with the brand tokens, bundled fonts, TanStack Query and Table, React Hook Form with Zod, `@hello-pangea/dnd`, Recharts.
 - **Screens**: Dashboard, Organizations, Contacts (with status tabs), Deals, Pipeline, and a detail page for each record type. Activities are logged from the contact and deal pages, and edited and deleted there and on the organization page.
-- **Tests**: 61 pytest, 175 Vitest and 13 Playwright specs (44 tests). They cover the Proof sections of `docs/changes/mvp/plan.md` and `docs/changes/dark-mode/plan.md`, and the review fixes below.
+- **Tests**: pytest, Vitest and Playwright. They cover the Proof sections of `docs/changes/mvp/plan.md` and `docs/changes/dark-mode/plan.md`, and the review fixes below.
 
 ## Dark mode (30 December 2026)
 
 Built to `docs/changes/dark-mode/plan.md` (R70 to R73). Screenshots of the dashboard and pipeline in both modes are in that folder.
 
-- **The switch is at the top right**, above the date. It was first planned for the bottom of the sidebar, and the plan now says where it is. It scrolls away with the page. It is also on the loading and "can't reach the server" screens.
+- **The switch is at the top right** of every page. It was first planned for the bottom of the sidebar, and the plan now says where it is. It scrolls away with the page. It is also on the loading and "can't reach the server" screens.
 - **Light mode against the baseline.** 19 screenshots taken before the change match pixel for pixel apart from the switch.
 - **Shadows.** Tailwind fixes a shadow token's value when it builds the class, so the tokens are the shadow colors, and each component keeps its shadow's shape.
 - **Tints** are written as `rgba()`: Chrome rounds `rgb(... / 0.3)` one level differently.
